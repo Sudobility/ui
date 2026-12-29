@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "rootDir": "src", "outDir": "dist" },
+  "include": ["src"],
+  // Only the web entries and the contracts are compiled. React Native
+  // receives src/ (the "react-native" condition), and its entries import
+  // packages a web build does not have.
+  "exclude": [
+    "**/*.native.ts",
+    "**/*.native.tsx",
+    "**/*.windows.ts",
+    "**/*.windows.tsx",
+    "**/*.macos.ts",
+    "**/*.macos.tsx",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
+}

@@ -1,0 +1,34 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.merged
+
+# Xcode DerivedData build cache
+.deriveddata/
+
+# Build artifacts (xcarchive, IPA, AAB, etc.)
+app_store/builds/
+
+# App Store API keys
+app_store/.keys/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Windows (React Native Windows) build artifacts
+windows/[Dd]ebug*/
+windows/[Rr]elease*/
+windows/[Aa][Rr][Mm]64/
+windows/[Xx]64/
+windows/[Oo]bj/
+windows/[Bb]in/
+windows/**/Generated Files/
+windows/*AppPackages*
+windows/*BundleArtifacts*
+windows/.vs/
+windows/packages/
+windows/msbuild_*.binlog
+windows/msbuild_*.wrn
+windows/msbuild_*.err
+windows/*.ProjectImports.zip
