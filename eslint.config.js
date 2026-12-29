@@ -169,9 +169,23 @@ export default [
     },
   },
 
+  // Node scripts (scaffolder, checker): plain ESM run by node
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+
   // Ignore patterns
   {
     ignores: [
+      // The product-ui template is scaffolded into other repos (with its own
+      // eslint.config.js and tsconfig); it is not ui source.
+      'templates/**',
       'dist/**',
       '**/*.example.*',
       'node_modules/**',
