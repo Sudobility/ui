@@ -18,12 +18,22 @@ import type {
 import type * as Web from '@sudobility/building_blocks';
 
 type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 
 /** Hooks, functions, contexts and values: the same on every platform. */
@@ -127,11 +137,12 @@ export declare const AppBreadcrumbs: ComponentType<
     | 'className'
     | 'contentClassName'
     | 'hideOnMobile',
-    'items'
+    'items',
+    'variant'
   >
 >;
 
-/** AppFooter: 9 shared props. */
+/** AppFooter: 10 shared props. */
 export declare const AppFooter: ComponentType<
   Shared<
     typeof Web.AppFooter,
@@ -142,12 +153,13 @@ export declare const AppFooter: ComponentType<
     | 'statusIndicator'
     | 'StatusIndicatorComponent'
     | 'links'
-    | 'isNetworkOnline',
+    | 'isNetworkOnline'
+    | 'onTrack',
     'companyName'
   >
 >;
 
-/** AppFooterForHomePage: 14 shared props. */
+/** AppFooterForHomePage: 15 shared props. */
 export declare const AppFooterForHomePage: ComponentType<
   Shared<
     typeof Web.AppFooterForHomePage,
@@ -161,7 +173,8 @@ export declare const AppFooterForHomePage: ComponentType<
     | 'rightsText'
     | 'LinkComponent'
     | 'isNetworkOnline'
-    | 'className',
+    | 'className'
+    | 'onTrack',
     'logo' | 'linkSections' | 'companyName'
   >
 >;
@@ -276,7 +289,8 @@ export declare const AuthActionView: ComponentType<
     | 'avatarSize'
     | 'menuItems'
     | 'loginButtonText',
-    'user' | 'onSignOut' | 'signOutLabel'
+    'user' | 'onSignOut' | 'signOutLabel',
+    'user'
   >
 >;
 
@@ -285,7 +299,7 @@ export declare const EmptyState: ComponentType<
   Shared<typeof Web.EmptyState, never, 'message' | 'buttonLabel' | 'onPress'>
 >;
 
-/** GlobalSettingsPage: 10 shared props. */
+/** GlobalSettingsPage: 11 shared props. */
 export declare const GlobalSettingsPage: ComponentType<
   Shared<
     typeof Web.GlobalSettingsPage,
@@ -294,7 +308,8 @@ export declare const GlobalSettingsPage: ComponentType<
     | 'detailMaxWidth'
     | 'detailPadding'
     | 'className'
-    | 'showAppearanceInfoBox',
+    | 'showAppearanceInfoBox'
+    | 'onTrack',
     'theme' | 'fontSize' | 'onThemeChange' | 'onFontSizeChange'
   >
 >;
@@ -313,12 +328,17 @@ export declare const LanguageSelector: ComponentType<
   >
 >;
 
-/** LoginPage: 10 shared props. */
+/** LoginPage: 15 shared props. */
 export declare const LoginPage: ComponentType<
   Shared<
     typeof Web.LoginPage,
     | 'logo'
+    | 'onEmailSignUp'
+    | 'onPasswordReset'
+    | 'onGoogleSignIn'
+    | 'onAppleSignIn'
     | 'initialMode'
+    | 'onAuthError'
     | 'showGoogleSignIn'
     | 'showAppleSignIn'
     | 'showSignUp'

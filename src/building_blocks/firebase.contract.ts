@@ -18,12 +18,22 @@ import type {
 import type * as Web from '@sudobility/building_blocks/firebase';
 
 type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 
 /** Hooks, functions, contexts and values: the same on every platform. */
@@ -40,12 +50,16 @@ export declare const ApiProvider: ComponentType<
   Shared<typeof Web.ApiProvider, 'baseUrl' | 'testMode', 'children'>
 >;
 
-/** SudobilityAppWithFirebaseAuth: 9 shared props. */
+/** SudobilityAppWithFirebaseAuth: 13 shared props. */
 export declare const SudobilityAppWithFirebaseAuth: ComponentType<
   Shared<
     typeof Web.SudobilityAppWithFirebaseAuth,
     | 'ApiProvider'
     | 'AppProviders'
+    | 'RouterWrapper'
+    | 'testMode'
+    | 'baseUrl'
+    | 'queryClient'
     | 'ThemeProvider'
     | 'ToastProvider'
     | 'LoadingFallback'

@@ -53,7 +53,14 @@ const TARGETS = {
     events: true,
     // Functions both packages export with one signature (plan ui.md:
     // platform services, so shared code needs no platform file).
-    values: ['cn', 'openUrl', 'copyText', 'canCopyText', 'shareContent', 'canShare'],
+    values: [
+      'cn',
+      'openUrl',
+      'copyText',
+      'canCopyText',
+      'shareContent',
+      'canShare',
+    ],
     types: ['OpenUrlOptions', 'ShareContent'],
     platformSpecific: {
       FileInput:
@@ -174,6 +181,8 @@ const norm = type =>
             /ReactI18NextChildren \| Iterable<ReactI18NextChildren>/g,
             'ReactNode'
           )
+          // React's alias for ARIA booleans, written out as RN types it.
+          .replace(/\bBooleanish\b/g, 'boolean | "true" | "false"')
       )
         .map(m => m.replace(/^\((.*)\)$/, '$1'))
         .filter(m => m !== 'undefined' && m !== 'null')
@@ -185,11 +194,28 @@ const norm = type =>
 // Types that name something only one package has cannot be compared by text:
 // a prop typed with a package-local name enters only when it is a primitive
 // or literal union, which reads the same on both sides.
-const PORTABLE = /^(string|number|boolean|ReactNode|"[^"]*"|-?\d+(\.\d+)?|true|false)$/;
+const PORTABLE =
+  /^(string|number|boolean|ReactNode|"[^"]*"|-?\d+(\.\d+)?|true|false)$/;
 const portable = type => splitUnion(norm(type)).every(m => PORTABLE.test(m));
+
+/** Both packages' types for a prop admit `null` (norm drops it, so raw). */
+const hasNull = type =>
+  splitUnion(type.replace(/\s+/g, ' ')).some(
+    m => m.replace(/^\((.*)\)$/, '$1') === 'null'
+  );
+const bothNullable = (a, b) => hasNull(a.type) && hasNull(b.type);
 
 // Simple value callbacks web passes plainly (SearchInput's onChange(query)):
 // portable when every parameter is.
+/**
+ * A function type (optionally with undefined), whatever its arguments: an
+ * arrow type, or a named handler type (`WebEventHandler<WebPointerEvent>`).
+ */
+const isCallback = type =>
+  splitUnion(norm(type))
+    .filter(m => m !== 'undefined')
+    .every(m => /^\(.*\) => .+$/.test(m) || /^\w*Handler<.+>$/.test(m));
+
 const portableCallback = type => {
   const m = /^\(([^()]*)\) => (void|unknown)$/.exec(norm(type));
   if (!m) return false;
@@ -242,7 +268,10 @@ function componentsOf(web, rn, events, ownScopes = []) {
   const components = [];
   for (const name of shared) {
     const wp = new Map(
-      web[name].props.map(p => [p.name, { ...p, from: own(p) ? 'own' : p.from }])
+      web[name].props.map(p => [
+        p.name,
+        { ...p, from: own(p) ? 'own' : p.from },
+      ])
     );
     const rp = new Map(
       rn[name].props.map(p => [p.name, { ...p, from: own(p) ? 'own' : p.from }])
@@ -258,6 +287,7 @@ function componentsOf(web, rn, events, ownScopes = []) {
     const required = [];
     const handlers = [];
     const literal = [];
+    const nullable = [];
     for (const [prop, a] of wp) {
       const b = rp.get(prop);
       if (!b || prop === 'style' || prop === 'ref' || prop === 'key') continue;
@@ -271,20 +301,29 @@ function componentsOf(web, rn, events, ownScopes = []) {
       if (dom && (a.from !== 'own' || domTyped)) {
         if (dom[1].test(b.type)) {
           handlers.push(
-            `${prop}${a.optional && b.optional ? '?' : ''}: UiHandler<${dom[0]}>`
+            `${key(prop)}${a.optional && b.optional ? '?' : ''}: UiHandler<${dom[0]}>`
           );
         }
         continue;
       }
       if (/^on[A-Z]/.test(prop)) {
         // Own callbacks: same plain signature on both sides.
+        // A callback a component declares: tsc then drops an optional one
+        // whose arguments RN cannot take (the w_/n_ checks below), so a named
+        // argument type (an Error, an entity, tracking data) can enter.
+        // Inherited on both sides (HTML vs RN base props: different event
+        // types), only a plain-argument callback with the same signature.
+        const inheritedBoth = a.from !== 'own' && b.from !== 'own';
         if (
-          (norm(a.type) === norm(b.type) && portableCallback(a.type)) ||
+          (inheritedBoth
+            ? norm(a.type) === norm(b.type) && portableCallback(a.type)
+            : isCallback(a.type) && isCallback(b.type)) ||
           !a.optional ||
           !b.optional
         ) {
           picked.push(prop);
           if (!a.optional || !b.optional) required.push(prop);
+          if (bothNullable(a, b)) nullable.push(prop);
         }
         continue;
       }
@@ -305,7 +344,7 @@ function componentsOf(web, rn, events, ownScopes = []) {
         // if required, then checked by tsc), never silently dropped.
         if (both.length) {
           const req = !a.optional || !b.optional;
-          literal.push(`${prop}${req ? '' : '?'}: ${both.join(' | ')}`);
+          literal.push(`${key(prop)}${req ? '' : '?'}: ${both.join(' | ')}`);
           continue;
         }
       }
@@ -319,6 +358,7 @@ function componentsOf(web, rn, events, ownScopes = []) {
       ) {
         picked.push(prop);
         if (!a.optional || !b.optional) required.push(prop);
+        if (bothNullable(a, b)) nullable.push(prop);
       }
     }
     // Required RN props web lacks: the component cannot be shared yet.
@@ -329,6 +369,7 @@ function componentsOf(web, rn, events, ownScopes = []) {
       name,
       picked,
       required,
+      nullable,
       handlers: [...handlers, ...literal],
       rnOnlyRequired,
     });
@@ -337,15 +378,33 @@ function componentsOf(web, rn, events, ownScopes = []) {
 }
 
 const q = s => `'${s}'`;
+// A prop's web type without `undefined` (optionality is the `?`), and
+// without `null` unless both packages accept it (`Nullable`: an
+// `error?: string | null` on each side; web's cva variants allow null where
+// RN's do not). `children` keeps its declared type whole: a ReactNode
+// includes both.
 const sharedHelpers = `type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 `;
+
+/** A prop name as an object-type key: quoted unless an identifier (aria-*). */
+const key = name => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : `'${name}'`);
 
 /** The contract's import path to src/events. */
 const eventsPath = t => {
@@ -410,15 +469,15 @@ export type ContractEvents =
  * type-checked against this file only; its types are the web package's.
  */
 ${
-      hasComponents
-        ? `import type {
+  hasComponents
+    ? `import type {
   ComponentProps,
   ComponentType,
   JSXElementConstructor,
 } from 'react';
 `
-        : ''
-    }${usesWeb ? `import type * as Web from '${t.webPkg}';\n` : ''}${
+    : ''
+}${usesWeb ? `import type * as Web from '${t.webPkg}';\n` : ''}${
       t.events && hasComponents
         ? `
 import type {
@@ -503,9 +562,10 @@ function generate(name) {
       parts.push(`export type { ${types.join(', ')} } from '${t.webPkg}';`);
     }
     if (parts.length) out.push(`${valuesDoc}\n${parts.join('\n')}\n`);
-    for (const { name: c, picked, required, handlers } of list) {
+    for (const { name: c, picked, required, nullable, handlers } of list) {
       const optional = picked.filter(p => !required.includes(p));
-      const sharedType = `Shared<typeof Web.${c}, ${optional.map(q).join(' | ') || 'never'}, ${required.map(q).join(' | ') || 'never'}>`;
+      const keepNull = (nullable ?? []).filter(p => picked.includes(p));
+      const sharedType = `Shared<typeof Web.${c}, ${optional.map(q).join(' | ') || 'never'}, ${required.map(q).join(' | ') || 'never'}${keepNull.length ? `, ${keepNull.map(q).join(' | ')}` : ''}>`;
       const extra = handlers.length ? ` & { ${handlers.join('; ')} }` : '';
       out.push(
         `/** ${c}: ${picked.length + handlers.length} shared props. */\nexport declare const ${c}: ComponentType<${sharedType}${extra}>;\n`
@@ -587,11 +647,15 @@ function generate(name) {
     writeFileSync(debugFile, `${checks.join('\n')}\n`);
     let output = '';
     try {
-      execFileSync(join(root, 'node_modules/.bin/tsc'), ['--noEmit', '-p', project], {
-        cwd: root,
-        encoding: 'utf8',
-        maxBuffer: 1 << 28,
-      });
+      execFileSync(
+        join(root, 'node_modules/.bin/tsc'),
+        ['--noEmit', '-p', project],
+        {
+          cwd: root,
+          encoding: 'utf8',
+          maxBuffer: 1 << 28,
+        }
+      );
     } catch (error) {
       output = `${error.stdout ?? ''}`;
     }
@@ -610,10 +674,13 @@ function generate(name) {
       const value = /^export const [wn]v_(\w+)/.exec(line);
       if (value) {
         if (fixedValues) {
-          throw new Error(`service ${value[1]} differs between the packages:\n${block}`);
+          throw new Error(
+            `service ${value[1]} differs between the packages:\n${block}`
+          );
         }
         dropValues.add(value[1]);
-        if (!pending.has(value[1])) pending.set(value[1], `${side}: ${detailOf(block)}`);
+        if (!pending.has(value[1]))
+          pending.set(value[1], `${side}: ${detailOf(block)}`);
         continue;
       }
       const type = /^export const [wn]t_(\w+)/.exec(line);
@@ -636,7 +703,9 @@ function generate(name) {
       const missing = /Property '(\w+)' is missing in type/.exec(block);
       const prop = first?.[1] ?? missing?.[1];
       const optional =
-        prop && component.picked.includes(prop) && !component.required.includes(prop);
+        prop &&
+        component.picked.includes(prop) &&
+        !component.required.includes(prop);
       if (optional) {
         if (failures.get(c) !== null) {
           failures.set(c, new Set([...(failures.get(c) ?? []), prop]));
@@ -644,7 +713,10 @@ function generate(name) {
       } else {
         failures.set(c, null);
         if (!pending.has(c)) {
-          pending.set(c, `${side}: ${prop ? `\`${prop}\`: ` : ''}${detailOf(block)}`);
+          pending.set(
+            c,
+            `${side}: ${prop ? `\`${prop}\`: ` : ''}${detailOf(block)}`
+          );
         }
       }
     }
@@ -658,7 +730,7 @@ function generate(name) {
         {
           ...c,
           picked: c.picked.filter(p => !props.has(p)),
-          handlers: c.handlers.filter(h => !props.has(h.split(/[?:]/)[0])),
+          handlers: c.handlers.filter(h => !props.has(h.split(/[?:]/)[0].replace(/'/g, ''))),
         },
       ];
     });
@@ -674,7 +746,9 @@ function generate(name) {
 
   // Shared by name but platform-specific by decision: never in the
   // contract. Listed apart from the pending work.
-  const platformSpecific = [...pending.keys()].filter(n => n in t.platformSpecific);
+  const platformSpecific = [...pending.keys()].filter(
+    n => n in t.platformSpecific
+  );
   for (const n of platformSpecific) pending.delete(n);
 
   const isComponents = name === 'components';
@@ -707,10 +781,14 @@ function generate(name) {
     );
   }
   writeFileSync(join(root, t.pendingDoc), doc.join('\n'));
-  const props = list.reduce((n, c) => n + c.picked.length + c.handlers.length, 0);
+  const props = list.reduce(
+    (n, c) => n + c.picked.length + c.handlers.length,
+    0
+  );
   process.stdout.write(
     `${name}: ${list.length} components, ${props} props, ${values.length} values, ${types.length} types; pending: ${pending.size} (${t.pendingDoc})\n`
   );
 }
 
-for (const name of chosen.length ? chosen : Object.keys(TARGETS)) generate(name);
+for (const name of chosen.length ? chosen : Object.keys(TARGETS))
+  generate(name);

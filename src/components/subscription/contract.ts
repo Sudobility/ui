@@ -26,12 +26,22 @@ import type {
 } from '../../events';
 
 type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 
 // Keeps the event types imported when no component uses one of them.
@@ -76,7 +86,7 @@ export declare const SegmentedControl: ComponentType<
   >
 >;
 
-/** SubscriptionLayout: 16 shared props. */
+/** SubscriptionLayout: 17 shared props. */
 export declare const SubscriptionLayout: ComponentType<
   Shared<
     typeof Web.SubscriptionLayout,
@@ -92,22 +102,24 @@ export declare const SubscriptionLayout: ComponentType<
     | 'footerContent'
     | 'currentStatusLabel'
     | 'freeTileConfig'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
-    'title' | 'children'
+    'title' | 'children',
+    'error'
   >
 >;
 
-/** SubscriptionProvider: 4 shared props. */
+/** SubscriptionProvider: 5 shared props. */
 export declare const SubscriptionProvider: ComponentType<
   Shared<
     typeof Web.SubscriptionProvider,
-    'userEmail' | 'onPurchaseSuccess',
+    'userEmail' | 'onError' | 'onPurchaseSuccess',
     'children' | 'apiKey'
   >
 >;
 
-/** SubscriptionTile: 23 shared props. */
+/** SubscriptionTile: 24 shared props. */
 export declare const SubscriptionTile: ComponentType<
   Shared<
     typeof Web.SubscriptionTile,
@@ -125,6 +137,7 @@ export declare const SubscriptionTile: ComponentType<
     | 'disabled'
     | 'enabled'
     | 'ariaLabel'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName'
     | 'hideSelectionIndicator',

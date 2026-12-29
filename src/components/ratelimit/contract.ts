@@ -26,12 +26,22 @@ import type {
 } from '../../events';
 
 type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 
 // Keeps the event types imported when no component uses one of them.
@@ -57,7 +67,7 @@ export type {
   UsageHistoryLabels,
 } from '@sudobility/components/ratelimit';
 
-/** TierComparisonTable: 7 shared props. */
+/** TierComparisonTable: 8 shared props. */
 export declare const TierComparisonTable: ComponentType<
   Shared<
     typeof Web.TierComparisonTable,
@@ -65,13 +75,14 @@ export declare const TierComparisonTable: ComponentType<
     | 'onTierSelect'
     | 'className'
     | 'formatNumber'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
     'tiers'
   >
 >;
 
-/** UsageDashboard: 10 shared props. */
+/** UsageDashboard: 11 shared props. */
 export declare const UsageDashboard: ComponentType<
   Shared<
     typeof Web.UsageDashboard,
@@ -82,6 +93,7 @@ export declare const UsageDashboard: ComponentType<
     | 'className'
     | 'showPercentage'
     | 'showRemaining'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
     'usageBars'

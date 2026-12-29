@@ -141,7 +141,8 @@ const norm = type => {
 
 const lines = [];
 const out = line => lines.push(line ?? '');
-const code = text => `\`${String(text).replace(/`/g, "'").replace(/\|/g, '\\|')}\``;
+const code = text =>
+  `\`${String(text).replace(/`/g, "'").replace(/\|/g, '\\|')}\``;
 
 let aligned = 0;
 const handlerUse = new Map(); // rn handler -> [component]
@@ -215,7 +216,10 @@ for (const subpath of Object.keys(pair.entries)) {
     );
     if (rows.length > 0) {
       details.push(`### ${code(label)}`, '');
-      details.push(`| Prop | Web | RN | Difference |`, `| --- | --- | --- | --- |`);
+      details.push(
+        `| Prop | Web | RN | Difference |`,
+        `| --- | --- | --- | --- |`
+      );
       details.push(...rows, '');
     }
   }
@@ -228,7 +232,10 @@ const onlyOn = (a, b) =>
         ([n, e]) =>
           e.kind === 'component' && !(b[subpath]?.[n]?.kind === 'component')
       )
-      .map(([n, e]) => ({ name: subpath === '.' ? n : `${subpath.slice(2)}/${n}`, file: e.file }))
+      .map(([n, e]) => ({
+        name: subpath === '.' ? n : `${subpath.slice(2)}/${n}`,
+        file: e.file,
+      }))
   );
 
 const webOnly = onlyOn(web, rn);
@@ -236,7 +243,8 @@ const rnOnly = onlyOn(rn, web);
 
 // Phase 1d sorting of the web-only names (plan: icon / mechanical / needs a
 // library). Heuristic from the source path and the name; check by hand.
-const LIBRARY = /chart|graph|audio|video|player|code|syntax|color|picker|map|calendar|editor|markdown|pdf|qr|scanner|camera|drag|sortable|signature|crop/i;
+const LIBRARY =
+  /chart|graph|audio|video|player|code|syntax|color|picker|map|calendar|editor|markdown|pdf|qr|scanner|camera|drag|sortable|signature|crop/i;
 const sortWebOnly = item =>
   /Icon$/.test(item.name) || /\/icons?\//.test(item.file)
     ? 'icon'
@@ -251,7 +259,7 @@ out(
 );
 out();
 out(
-  'Props compared: each component\'s own props (declared in its repo), every `on*` handler, and the common props shared code uses (`children`, `className`, `disabled`, `value`, …). Inherited HTML attributes and inherited React Native props are left out unless they are handlers. `style` types are not compared (CSS and RN styles differ by design).'
+  "Props compared: each component's own props (declared in its repo), every `on*` handler, and the common props shared code uses (`children`, `className`, `disabled`, `value`, …). Inherited HTML attributes and inherited React Native props are left out unless they are handlers. `style` types are not compared (CSS and RN styles differ by design)."
 );
 out();
 out('## Summary');

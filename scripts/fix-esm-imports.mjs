@@ -18,15 +18,21 @@
 // comments — are reported as warnings but never fail the build. It is
 // idempotent and dependency-free, so it can run after every build.
 
-import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import {
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  statSync,
+} from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
 // Imported explicitly (rather than relying on globals) so this build script
 // lints cleanly under every repo's ESLint config without needing a directive.
-const out = (msg) => process.stdout.write(`${msg}\n`);
-const warn = (msg) => process.stderr.write(`${msg}\n`);
+const out = msg => process.stdout.write(`${msg}\n`);
+const warn = msg => process.stderr.write(`${msg}\n`);
 
 // Output directory: an explicit argument wins, otherwise `dist` under the
 // current working directory (where `bun run build` runs), falling back to the
@@ -48,7 +54,8 @@ function collect(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...collect(full));
-    else if (entry.name.endsWith('.js') || entry.name.endsWith('.d.ts')) out.push(full);
+    else if (entry.name.endsWith('.js') || entry.name.endsWith('.d.ts'))
+      out.push(full);
   }
   return out;
 }
@@ -62,7 +69,12 @@ const SPECIFIER_RE =
   /(\bfrom\s*|\bimport\s*|\bimport\s*\(\s*)(['"])(\.\.?(?:\/[^'"]*)?)\2/g;
 
 // A TypeScript source extension maps to its emitted JavaScript counterpart.
-const TS_TO_JS = { '.ts': '.js', '.tsx': '.js', '.mts': '.mjs', '.cts': '.cjs' };
+const TS_TO_JS = {
+  '.ts': '.js',
+  '.tsx': '.js',
+  '.mts': '.mjs',
+  '.cts': '.cjs',
+};
 // Runtime extensions that are already valid specifiers — leave them untouched.
 const RUNTIME_EXT =
   /\.(mjs|cjs|js|jsx|json|css|scss|sass|less|node|wasm|vue|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|eot|md|txt|html?)$/i;
@@ -99,7 +111,8 @@ function resolveSpecifier(fromFile, spec, isDts) {
   const dirIndexes = isDts ? ['index.d.ts', 'index.js'] : ['index.js'];
   if (existsSync(target) && statSync(target).isDirectory()) {
     for (const idx of dirIndexes) {
-      if (existsSync(join(target, idx))) return spec.replace(/\/?$/, '/') + 'index.js';
+      if (existsSync(join(target, idx)))
+        return spec.replace(/\/?$/, '/') + 'index.js';
     }
   }
 
@@ -137,13 +150,15 @@ for (const file of collect(distDir)) {
 }
 
 out(
-  `[fix-esm-imports] rewrote ${specifiersRewritten} specifier(s) across ${filesChanged} file(s) in ${distDir}`,
+  `[fix-esm-imports] rewrote ${specifiersRewritten} specifier(s) across ${filesChanged} file(s) in ${distDir}`
 );
 
 // Unresolved specifiers are reported for visibility but never fail the build:
 // they are dynamic imports, platform-conditional files, or doc-comment examples
 // that this rewrite deliberately leaves alone.
 if (unresolved.length > 0) {
-  warn(`[fix-esm-imports] ${unresolved.length} specifier(s) left as-is (could not resolve):`);
+  warn(
+    `[fix-esm-imports] ${unresolved.length} specifier(s) left as-is (could not resolve):`
+  );
   for (const u of unresolved) warn(`  - ${u}`);
 }

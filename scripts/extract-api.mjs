@@ -116,7 +116,9 @@ const openProps = (type, at) => {
   const sigs = signaturesOf(type);
   const param = sigs[0]?.getParameters()[0];
   if (!param) return false;
-  const props = checker.getApparentType(checker.getTypeOfSymbolAtLocation(param, at));
+  const props = checker.getApparentType(
+    checker.getTypeOfSymbolAtLocation(param, at)
+  );
   return Boolean(checker.getIndexInfoOfType(props, ts.IndexKind.String));
 };
 

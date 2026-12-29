@@ -26,12 +26,22 @@ import type {
 } from '../../events';
 
 type Props<C extends JSXElementConstructor<any>> = ComponentProps<C>;
+type Prop<
+  C extends JSXElementConstructor<any>,
+  K extends keyof Props<C>,
+  Nullable,
+> = K extends 'children'
+  ? Props<C>[K]
+  : K extends Nullable
+    ? Exclude<Props<C>[K], undefined>
+    : NonNullable<Props<C>[K]>;
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
   Required extends keyof Props<C>,
-> = { [K in Optional]?: NonNullable<Props<C>[K]> } & {
-  [K in Required]-?: NonNullable<Props<C>[K]>;
+  Nullable extends keyof Props<C> = never,
+> = { [K in Optional]?: Prop<C, K, Nullable> } & {
+  [K in Required]-?: Prop<C, K, Nullable>;
 };
 
 // Keeps the event types imported when no component uses one of them.
@@ -53,92 +63,107 @@ export type {
   MemberRoleSelectorProps,
 } from '@sudobility/components/entity';
 
-/** EntityCard: 5 shared props. */
+/** EntityCard: 7 shared props. */
 export declare const EntityCard: ComponentType<
   Shared<
     typeof Web.EntityCard,
-    'isSelected' | 'className' | 'trackingLabel' | 'componentName',
+    | 'isSelected'
+    | 'onClick'
+    | 'className'
+    | 'onTrack'
+    | 'trackingLabel'
+    | 'componentName',
     'entity'
   >
 >;
 
-/** EntityList: 7 shared props. */
+/** EntityList: 9 shared props. */
 export declare const EntityList: ComponentType<
   Shared<
     typeof Web.EntityList,
     | 'selectedSlug'
+    | 'onSelect'
     | 'isLoading'
     | 'emptyMessage'
     | 'className'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
-    'entities'
+    'entities',
+    'selectedSlug'
   >
 >;
 
-/** EntitySelector: 8 shared props. */
+/** EntitySelector: 9 shared props. */
 export declare const EntitySelector: ComponentType<
   Shared<
     typeof Web.EntitySelector,
     | 'onCreateNew'
     | 'isLoading'
     | 'className'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
-    'entities' | 'currentEntity' | 'onSelect'
+    'entities' | 'currentEntity' | 'onSelect',
+    'currentEntity'
   >
 >;
 
-/** InvitationForm: 6 shared props. */
+/** InvitationForm: 7 shared props. */
 export declare const InvitationForm: ComponentType<
   Shared<
     typeof Web.InvitationForm,
     | 'isSubmitting'
     | 'defaultRole'
     | 'className'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
     'onSubmit'
   >
 >;
 
-/** InvitationList: 10 shared props. */
+/** InvitationList: 12 shared props. */
 export declare const InvitationList: ComponentType<
   Shared<
     typeof Web.InvitationList,
     | 'onCancel'
     | 'onAccept'
     | 'onDecline'
+    | 'disabled'
     | 'isLoading'
     | 'emptyMessage'
     | 'className'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
     'invitations' | 'mode'
   >
 >;
 
-/** MemberList: 9 shared props. */
+/** MemberList: 11 shared props. */
 export declare const MemberList: ComponentType<
   Shared<
     typeof Web.MemberList,
     | 'currentUserId'
     | 'canManage'
+    | 'onRoleChange'
     | 'onRemove'
     | 'isLoading'
     | 'emptyMessage'
     | 'className'
+    | 'onTrack'
     | 'trackingLabel'
     | 'componentName',
     'members'
   >
 >;
 
-/** MemberRoleSelector: 6 shared props. */
+/** MemberRoleSelector: 7 shared props. */
 export declare const MemberRoleSelector: ComponentType<
   Shared<
     typeof Web.MemberRoleSelector,
-    'disabled' | 'className' | 'trackingLabel' | 'componentName',
+    'disabled' | 'className' | 'onTrack' | 'trackingLabel' | 'componentName',
     'value' | 'onChange'
   >
 >;
