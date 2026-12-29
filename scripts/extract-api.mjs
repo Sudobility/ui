@@ -164,6 +164,19 @@ for (const { subpath, file } of entries) {
         if (props) {
           entry.kind = 'component';
           entry.props = props;
+          // A generic component (Table<T>): its parameters as written, so
+          // the contract can stay generic.
+          const fn = ts.isFunctionDeclaration(decl)
+            ? decl
+            : ts.isVariableDeclaration(decl) &&
+                decl.initializer &&
+                (ts.isArrowFunction(decl.initializer) ||
+                  ts.isFunctionExpression(decl.initializer))
+              ? decl.initializer
+              : null;
+          if (fn?.typeParameters?.length) {
+            entry.typeParams = fn.typeParameters.map(tp => tp.getText());
+          }
           if (openProps(type, decl)) entry.open = true;
         }
         entry.file = relative(repo, decl.getSourceFile().fileName);

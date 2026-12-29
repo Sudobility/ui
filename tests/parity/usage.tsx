@@ -5,8 +5,11 @@ import { useState } from 'react';
 import {
   Button,
   Card,
+  CurrencyDollarIconSolid,
   Input,
   SearchInput,
+  Table,
+  Text,
 } from '../../src/components/contract';
 import {
   FontSize,
@@ -69,5 +72,48 @@ export function SharedSettings({
       // @ts-expect-error web-only: RN draws no paint-brush icon set here
       additionalSections={[]}
     />
+  );
+}
+
+// A generic component keeps the row type: an interface row (no index
+// signature) fits, and render/keyExtractor see its fields.
+interface Purchase {
+  id: string;
+  credits: number;
+}
+
+export function SharedHistory({ rows }: { rows: Purchase[] }) {
+  return (
+    <Table
+      aria-label='Purchases'
+      data={rows}
+      keyExtractor={row => row.id}
+      columns={[
+        {
+          key: 'credits',
+          label: 'Credits',
+          render: row => row.credits.toFixed(0),
+        },
+        {
+          key: 'id',
+          label: 'Id',
+          // @ts-expect-error not a field of Purchase
+          render: row => row.missing,
+        },
+      ]}
+    />
+  );
+}
+
+export function SharedBalance({ balance }: { balance?: number }) {
+  return balance === undefined ? (
+    <Text role='status' aria-label='Loading balance'>
+      ...
+    </Text>
+  ) : (
+    <Text>
+      <CurrencyDollarIconSolid aria-hidden className='h-3.5 w-3.5' />
+      {balance}
+    </Text>
   );
 }

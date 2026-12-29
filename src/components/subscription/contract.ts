@@ -35,6 +35,21 @@ type Prop<
   : K extends Nullable
     ? Exclude<Props<C>[K], undefined>
     : NonNullable<Props<C>[K]>;
+// The same over a props type, for generic components: unconstrained keys, as
+// the props of `typeof Web.Table<T>` are only known once T is.
+type SharedOf<P, Optional, Required, Nullable = never> = {
+  [K in Optional & keyof P]?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+} & {
+  [K in Required & keyof P]-?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+};
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
@@ -77,14 +92,14 @@ export type {
   SubscriptionTileProps,
 } from '@sudobility/components/subscription';
 
-/** SegmentedControl: 6 shared props. */
-export declare const SegmentedControl: ComponentType<
-  Shared<
-    typeof Web.SegmentedControl,
+/** SegmentedControl: 6 shared props, generic over T. */
+export declare const SegmentedControl: <T extends string>(
+  props: SharedOf<
+    Parameters<typeof Web.SegmentedControl<T>>[0],
     'className' | 'disabled' | 'size',
     'options' | 'value' | 'onChange'
   >
->;
+) => ReturnType<typeof Web.SegmentedControl>;
 
 /** SubscriptionLayout: 17 shared props. */
 export declare const SubscriptionLayout: ComponentType<

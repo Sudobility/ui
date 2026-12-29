@@ -36,6 +36,21 @@ type Prop<
   : K extends Nullable
     ? Exclude<Props<C>[K], undefined>
     : NonNullable<Props<C>[K]>;
+// The same over a props type, for generic components: unconstrained keys, as
+// the props of `typeof Web.Table<T>` are only known once T is.
+type SharedOf<P, Optional, Required, Nullable = never> = {
+  [K in Optional & keyof P]?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+} & {
+  [K in Required & keyof P]-?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+};
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
@@ -712,6 +727,36 @@ export declare const CreditCardIcon: ComponentType<
   >
 >;
 
+/** CurrencyDollarIcon: 7 shared props. */
+export declare const CurrencyDollarIcon: ComponentType<
+  Shared<
+    typeof Web.CurrencyDollarIcon,
+    | 'className'
+    | 'aria-label'
+    | 'height'
+    | 'width'
+    | 'aria-hidden'
+    | 'strokeWidth'
+    | 'title',
+    never
+  >
+>;
+
+/** CurrencyDollarIconSolid: 7 shared props. */
+export declare const CurrencyDollarIconSolid: ComponentType<
+  Shared<
+    typeof Web.CurrencyDollarIconSolid,
+    | 'className'
+    | 'aria-label'
+    | 'height'
+    | 'width'
+    | 'aria-hidden'
+    | 'strokeWidth'
+    | 'title',
+    never
+  >
+>;
+
 /** DashboardStatCard: 7 shared props. */
 export declare const DashboardStatCard: ComponentType<
   Shared<
@@ -1270,14 +1315,14 @@ export declare const Label: ComponentType<
   > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
 >;
 
-/** LazyFlatList: 7 shared props. */
-export declare const LazyFlatList: ComponentType<
-  Shared<
-    typeof Web.LazyFlatList,
+/** LazyFlatList: 7 shared props, generic over T. */
+export declare const LazyFlatList: <T>(
+  props: SharedOf<
+    Parameters<typeof Web.LazyFlatList<T>>[0],
     'className' | 'empty' | 'footer' | 'onEndReached',
     'items' | 'renderItem' | 'keyExtractor'
   >
->;
+) => ReturnType<typeof Web.LazyFlatList>;
 
 /** LevelSlider: 9 shared props. */
 export declare const LevelSlider: ComponentType<
@@ -2115,10 +2160,10 @@ export declare const Switch: ComponentType<
   > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
 >;
 
-/** Table: 11 shared props. */
-export declare const Table: ComponentType<
-  Shared<
-    typeof Web.Table,
+/** Table: 11 shared props, generic over T. */
+export declare const Table: <T extends Record<string, any>>(
+  props: SharedOf<
+    Parameters<typeof Web.Table<T>>[0],
     | 'onSort'
     | 'onRowClick'
     | 'striped'
@@ -2129,7 +2174,7 @@ export declare const Table: ComponentType<
     | 'className',
     'columns' | 'data' | 'keyExtractor'
   >
->;
+) => ReturnType<typeof Web.Table>;
 
 /** Tabs: 10 shared props. */
 export declare const Tabs: ComponentType<
@@ -2169,7 +2214,7 @@ export declare const TabsTrigger: ComponentType<
   Shared<typeof Web.TabsTrigger, 'className' | 'disabled', 'children' | 'value'>
 >;
 
-/** Text: 14 shared props. */
+/** Text: 15 shared props. */
 export declare const Text: ComponentType<
   Shared<
     typeof Web.Text,
@@ -2184,6 +2229,7 @@ export declare const Text: ComponentType<
     | 'selectable'
     | 'role'
     | 'aria-live'
+    | 'aria-label'
     | 'className',
     'children'
   > & { align?: 'center' | 'left' | 'right' }
@@ -2330,14 +2376,14 @@ export declare const VStack: ComponentType<
   >
 >;
 
-/** VirtualList: 7 shared props. */
-export declare const VirtualList: ComponentType<
-  Shared<
-    typeof Web.VirtualList,
+/** VirtualList: 7 shared props, generic over T. */
+export declare const VirtualList: <T>(
+  props: SharedOf<
+    Parameters<typeof Web.VirtualList<T>>[0],
     'overscan' | 'className',
     'items' | 'itemHeight' | 'height' | 'renderItem' | 'keyExtractor'
   >
->;
+) => ReturnType<typeof Web.VirtualList>;
 
 /** VisuallyHidden: 1 shared props. */
 export declare const VisuallyHidden: ComponentType<

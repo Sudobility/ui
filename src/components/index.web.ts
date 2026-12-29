@@ -61,6 +61,8 @@ export {
   Container,
   ContentLayout,
   CreditCardIcon,
+  CurrencyDollarIcon,
+  CurrencyDollarIconSolid,
   DashboardStatCard,
   DateInput,
   DateTimePicker,

@@ -367,6 +367,7 @@ function componentsOf(web, rn, events, ownScopes = []) {
       .map(p => p.name);
     components.push({
       name,
+      typeParams: web[name].typeParams,
       picked,
       required,
       nullable,
@@ -393,6 +394,21 @@ type Prop<
   : K extends Nullable
     ? Exclude<Props<C>[K], undefined>
     : NonNullable<Props<C>[K]>;
+// The same over a props type, for generic components: unconstrained keys, as
+// the props of \`typeof Web.Table<T>\` are only known once T is.
+type SharedOf<P, Optional, Required, Nullable = never> = {
+  [K in Optional & keyof P]?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+} & {
+  [K in Required & keyof P]-?: K extends 'children'
+    ? P[K]
+    : K extends Nullable
+      ? Exclude<P[K], undefined>
+      : NonNullable<P[K]>;
+};
 type Shared<
   C extends JSXElementConstructor<any>,
   Optional extends keyof Props<C>,
@@ -562,16 +578,37 @@ function generate(name) {
       parts.push(`export type { ${types.join(', ')} } from '${t.webPkg}';`);
     }
     if (parts.length) out.push(`${valuesDoc}\n${parts.join('\n')}\n`);
-    for (const { name: c, picked, required, nullable, handlers } of list) {
+    for (const {
+      name: c,
+      typeParams,
+      picked,
+      required,
+      nullable,
+      handlers,
+    } of list) {
       const optional = picked.filter(p => !required.includes(p));
       const keepNull = (nullable ?? []).filter(p => picked.includes(p));
       const sharedType = `Shared<typeof Web.${c}, ${optional.map(q).join(' | ') || 'never'}, ${required.map(q).join(' | ') || 'never'}${keepNull.length ? `, ${keepNull.map(q).join(' | ')}` : ''}>`;
       const extra = handlers.length ? ` & { ${handlers.join('; ')} }` : '';
+      if (typeParams) {
+        // Generic (Table<T>): stays generic, its props those of the web
+        // component instantiated at the caller's arguments.
+        const names = typeParams.map(p => p.split(/\s/)[0]).join(', ');
+        const generic = `SharedOf<Parameters<typeof Web.${c}<${names}>>[0], ${optional.map(q).join(' | ') || 'never'}, ${required.map(q).join(' | ') || 'never'}${keepNull.length ? `, ${keepNull.map(q).join(' | ')}` : ''}>`;
+        out.push(
+          `/** ${c}: ${picked.length + handlers.length} shared props, generic over ${names}. */\nexport declare const ${c}: <${typeParams.join(', ')}>(props: ${generic}${extra}) => ReturnType<typeof Web.${c}>;\n`
+        );
+        continue;
+      }
       out.push(
         `/** ${c}: ${picked.length + handlers.length} shared props. */\nexport declare const ${c}: ComponentType<${sharedType}${extra}>;\n`
       );
     }
-    return out.join('\n');
+    const text = out.join('\n');
+    // SharedOf only where a generic component uses it (noUnusedLocals).
+    return text.includes('SharedOf<Parameters')
+      ? text
+      : text.replace(/\/\/ The same over a props type[\s\S]*?\n\};\n/, '');
   };
 
   const entry = (pkg, list) => {
