@@ -1,2 +1,2 @@
-// The HTML canvas implementation of ./contract.ts.
-export {};
+// The HTML canvas implementation of ./contract.ts (./web).
+export * from './web';

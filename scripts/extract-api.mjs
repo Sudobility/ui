@@ -46,6 +46,8 @@ const program = ts.createProgram({
 const checker = program.getTypeChecker();
 
 const MAX_TYPE = 240;
+const LITERAL_UNION =
+  /^(?:"[^"]*"|-?\d+(?:\.\d+)?|string|number|boolean|true|false|null|undefined)(?: \| (?:"[^"]*"|-?\d+(?:\.\d+)?|string|number|boolean|true|false|null|undefined))*$/;
 const typeText = type => {
   const text = checker.typeToString(
     type,
@@ -53,7 +55,11 @@ const typeText = type => {
     ts.TypeFormatFlags.NoTruncation |
       ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
   );
-  return text.length > MAX_TYPE ? `${text.slice(0, MAX_TYPE)}…` : text;
+  // A union of literals and primitives is kept whole however long: the
+  // contract generator compares and intersects its members, and a cut one
+  // loses them (Box `as` has 35 elements).
+  if (text.length <= MAX_TYPE || LITERAL_UNION.test(text)) return text;
+  return `${text.slice(0, MAX_TYPE)}…`;
 };
 
 // Where a prop is declared: `own` (the repo's src), or the package it comes

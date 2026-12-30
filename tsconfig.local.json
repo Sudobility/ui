@@ -15,6 +15,8 @@
       "@sudobility/components-rn/entity": ["../mail_box_components_rn/dist/entity.d.ts"],
       "@sudobility/components/ratelimit": ["../mail_box_components/dist/ratelimit.d.ts"],
       "@sudobility/components-rn/ratelimit": ["../mail_box_components_rn/dist/ratelimit.d.ts"],
+      "@sudobility/components/web3": ["../mail_box_components/dist/web3.d.ts"],
+      "@sudobility/components-rn/web3": ["../mail_box_components_rn/dist/web3.d.ts"],
       "@sudobility/building_blocks": ["../building_blocks/dist/index.d.ts"],
       "@sudobility/building_blocks/firebase": ["../building_blocks/dist/firebase.d.ts"],
       "@sudobility/building_blocks_rn": ["../building_blocks_rn/dist/index.d.ts"],

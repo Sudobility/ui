@@ -41,6 +41,7 @@ describe('exports', () => {
       './components/entity',
       './components/ratelimit',
       './components/subscription',
+      './components/web3',
       './threed',
     ]);
   });

@@ -128,4 +128,15 @@ export default [
       ],
     },
   },
+  // Platform pairs and platform-only components
+  // (docs/product-ui-conventions.md) may use their platform.
+  {
+    files: ["src/platform/**/*.{ts,tsx}", "src/native/**/*.{ts,tsx}", "src/web/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": "off",
+      "no-restricted-syntax": "off",
+      "no-restricted-globals": "off",
+      "no-undef": "off",
+    },
+  },
 ];

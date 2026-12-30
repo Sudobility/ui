@@ -6,7 +6,7 @@
 //
 // Exits non-zero and lists every difference when one does not conform.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { basename, join, relative, resolve, dirname } from 'node:path';
+import { basename, join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const template = resolve(dirname(fileURLToPath(import.meta.url)), '../templates/product-ui');
@@ -52,18 +52,39 @@ function check(dir) {
     if (extra.length) problems.push(`scripts/ has extra files: ${extra.join(', ')} (use ~/projects/ui/scripts/dev-sync.sh)`);
   }
 
+  // Platform-only components (conventions: "Platform-only components") add a
+  // subpath each, and only when their folder exists.
+  const ONLY = {
+    native: { types: './src/native/index.ts', 'react-native': './src/native/index.ts' },
+    web: { types: './dist/web/index.d.ts', import: './dist/web/index.js', default: './dist/web/index.js' },
+  };
+  const hasOnly = (side) => existsSync(join(dir, 'src', side, 'index.ts'));
+  const wantExports = { ...tpkg.exports };
+  delete wantExports['./package.json'];
+  for (const side of ['native', 'web']) if (hasOnly(side)) wantExports[`./${side}`] = ONLY[side];
+  wantExports['./package.json'] = tpkg.exports['./package.json'];
   for (const key of ['type', 'main', 'types', 'exports', 'files', 'scripts', 'license', 'author', 'publishConfig']) {
-    if (JSON.stringify(pkg[key]) !== JSON.stringify(tpkg[key])) problems.push(`package.json "${key}" differs from the template`);
+    const want = key === 'exports' ? wantExports : tpkg[key];
+    if (JSON.stringify(pkg[key]) !== JSON.stringify(want)) problems.push(`package.json "${key}" differs from the template${key === 'exports' ? ' (plus ./native and ./web when src/native, src/web exist)' : ''}`);
+  }
+  for (const side of ['native', 'web']) {
+    if (existsSync(join(dir, 'src', side)) && !hasOnly(side)) problems.push(`src/${side}/ needs an index.ts`);
   }
   if (!/^@sudobility\/[a-z0-9_]+_ui$/.test(pkg.name)) problems.push(`package name ${pkg.name} is not @sudobility/<product>_ui`);
   if (!pkg.repository?.url?.endsWith(`/${dirName}.git`)) problems.push(`repository url should end with /${dirName}.git`);
   if (pkg.dependencies && Object.keys(pkg.dependencies).length) problems.push('has runtime "dependencies": use peerDependencies');
   const peers = pkg.peerDependencies ?? {};
   for (const [name, range] of Object.entries(tpkg.peerDependencies)) {
-    if (peers[name] !== range) problems.push(`peer ${name} should be "${range}" (is ${peers[name] ?? 'missing'})`);
+    // A library may need a newer @sudobility/ui than the template's floor.
+    const patch = (r) => Number(/^>=0\.0\.(\d+)$/.exec(r ?? '')?.[1] ?? NaN);
+    const newer = name === '@sudobility/ui' && patch(peers[name]) >= patch(range);
+    if (peers[name] !== range && !newer) problems.push(`peer ${name} should be "${range}" (is ${peers[name] ?? 'missing'})`);
   }
+  const hasPlatform = existsSync(join(dir, 'src/platform')) || hasOnly('native') || hasOnly('web');
   for (const name of ['i18next', 'react-i18next', 'react-dom', 'react-native']) {
-    if (peers[name] || pkg.dependencies?.[name]) problems.push(`must not depend on ${name}`);
+    const platformPeer = hasPlatform && (name === 'react-dom' || name === 'react-native');
+    if (pkg.dependencies?.[name] || (peers[name] && !platformPeer)) problems.push(`must not depend on ${name}`);
+    if (peers[name] && platformPeer && !pkg.peerDependenciesMeta?.[name]?.optional) problems.push(`peer ${name} must be optional (platform code)`);
   }
   for (const [name, range] of Object.entries(peers)) {
     if (!name.startsWith('@sudobility/') || name in tpkg.peerDependencies) continue;
@@ -79,7 +100,27 @@ function check(dir) {
       const text = readFileSync(file, 'utf8');
       const rel = relative(dir, file);
       if (/\buseTranslation\b|from ['"](react-)?i18next['"]/.test(text)) problems.push(`${rel}: uses i18n directly (texts come through the provider)`);
-      if (/\.(web|native|ios|android)\.tsx?$/.test(file)) problems.push(`${rel}: platform file (branch on UI_PLATFORM instead)`);
+      const suffix = /\.(web|native|ios|android|windows|macos)\.tsx?$/.exec(file);
+      const area = rel.split(sep)[1];
+      const inPlatform = area === 'platform';
+      const inOnly = area === 'native' || area === 'web';
+      if (suffix && inOnly) problems.push(`${rel}: files in src/${area}/ take no platform suffix`);
+      if (!inOnly && /from ['"](\.\.?\/)+(native|web)(\/[^'"]*)?['"]/.test(text)) problems.push(`${rel}: shared code imports a platform-only component (src/native, src/web)`);
+      if (area === 'native' && /from ['"](\.\.\/)+web(\/[^'"]*)?['"]/.test(text)) problems.push(`${rel}: src/native imports src/web`);
+      if (area === 'web' && /from ['"](\.\.\/)+native(\/[^'"]*)?['"]/.test(text)) problems.push(`${rel}: src/web imports src/native`);
+      if (suffix && !inPlatform && !inOnly) problems.push(`${rel}: platform file outside src/platform (branch on UI_PLATFORM, or make a platform pair)`);
+      if (suffix && suffix[1] === 'web') problems.push(`${rel}: the web side of a pair is <Name>.tsx, not .web.tsx`);
+      if (inPlatform && /\.native\.tsx$/.test(file)) {
+        const base = file.replace(/\.native\.tsx$/, '');
+        const exported = (path) => [...readFileSync(path, 'utf8').matchAll(/export (?:const|function|class) (\w+)/g)].map((m) => m[1]).sort().join(',');
+        if (existsSync(`${base}.tsx`) && existsSync(`${base}.types.ts`)) {
+          if (exported(file) !== exported(`${base}.tsx`)) problems.push(`${rel}: exports differ from its web side (${exported(file)} vs ${exported(`${base}.tsx`)})`);
+          for (const side of [file, `${base}.tsx`]) if (!/\.types['"]/.test(readFileSync(side, 'utf8'))) problems.push(`${relative(dir, side)}: does not use ${relative(dir, base)}.types`);
+        } else if (!existsSync(`${base}.native.ts`) && (existsSync(`${base}.tsx`) || existsSync(`${base}.types.ts`))) {
+          problems.push(`${rel}: a pair needs ${relative(dir, base)}.tsx and ${relative(dir, base)}.types.ts`);
+        }
+      }
+      if (!inPlatform && /from ['"][^'"]*\/platform\/[^'"]*\.(native|windows|macos|ios|android)['"]/.test(text)) problems.push(`${rel}: imports a suffixed platform file`);
     }
     const host = existsSync(join(dir, 'src/host.tsx')) ? read('src/host.tsx') : '';
     for (const name of [`${pascal}UiProvider`, `${pascal}UiHost`, 'useTexts', 'useIcon', 'useNavigation', 'useNotify', 'NotifyFn']) {
@@ -87,6 +128,7 @@ function check(dir) {
     }
     const index = existsSync(join(dir, 'src/index.ts')) ? read('src/index.ts') : '';
     for (const m of ['./host', './texts', './icons']) if (!index.includes(`'${m}'`)) problems.push(`src/index.ts does not re-export ${m}`);
+    if (/from ['"]\.\/(native|web)(\/[^'"]*)?['"]/.test(index)) problems.push('src/index.ts exports a platform-only component (it belongs to the ./native or ./web subpath)');
   }
   const claude = existsSync(join(dir, 'CLAUDE.md')) ? read('CLAUDE.md') : '';
   if (!claude.includes('Git policy')) problems.push('CLAUDE.md lacks the git policy block');

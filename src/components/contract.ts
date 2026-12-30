@@ -71,9 +71,77 @@ export declare const copyText: typeof Web.copyText;
 export declare const canCopyText: typeof Web.canCopyText;
 export declare const shareContent: typeof Web.shareContent;
 export declare const canShare: typeof Web.canShare;
-export type { OpenUrlOptions, ShareContent } from '@sudobility/components';
+export declare const useKeyboardShortcut: typeof Web.useKeyboardShortcut;
+export declare const matchesShortcut: typeof Web.matchesShortcut;
+export declare const useOutsidePress: typeof Web.useOutsidePress;
+export declare const saveFile: typeof Web.saveFile;
+export declare const canSaveFile: typeof Web.canSaveFile;
+export declare const pickFile: typeof Web.pickFile;
+export declare const canPickFile: typeof Web.canPickFile;
+export declare const setFileServices: typeof Web.setFileServices;
+export declare const bytesToUri: typeof Web.bytesToUri;
+export declare const useWindowSize: typeof Web.useWindowSize;
+export declare const getPixelRatio: typeof Web.getPixelRatio;
+export declare const cropImageTiles: typeof Web.cropImageTiles;
+export declare const canCropImage: typeof Web.canCropImage;
+export declare const setImageServices: typeof Web.setImageServices;
+export declare const parseMarkdown: typeof Web.parseMarkdown;
+export declare const parseMarkdownInline: typeof Web.parseMarkdownInline;
+export declare const markdownText: typeof Web.markdownText;
+export declare const safeMarkdownUrl: typeof Web.safeMarkdownUrl;
+export declare const decodeMarkdownEntities: typeof Web.decodeMarkdownEntities;
+export declare const setMenuPresenter: typeof Web.setMenuPresenter;
+export type {
+  OpenUrlOptions,
+  ShareContent,
+  KeyboardShortcutEvent,
+  KeyboardShortcutOptions,
+  KeyEventLike,
+  MatchShortcutOptions,
+  PickedFile,
+  FileServices,
+  SaveFileOptions,
+  PickFileOptions,
+  OutsidePressRef,
+  OutsidePressOptions,
+  DataAttributes,
+  DynamicStyle,
+  ElementSize,
+  ElementKeyEvent,
+  DragPoint,
+  ActionMenuItem,
+  RadioOption,
+  LazyListContentStyle,
+  ElementHandle,
+  InputHandle,
+  PressPoint,
+  WindowPoint,
+  ReorderSide,
+  ReorderDrop,
+  CropImageTilesOptions,
+  ImageServices,
+  MarkdownBlock,
+  MarkdownInline,
+  MarkdownListItem,
+  MarkdownAlign,
+  GraphNode,
+  GraphEdge,
+  GraphEdgeRouting,
+  GraphDirection,
+  ScrollAreaHandle,
+  ScrollOffset,
+  NativeSelectOption,
+  NativeSelectGroup,
+  MenuPresenter,
+  MenuPresenterItem,
+  ElementBox,
+  PressModifiers,
+  ActionMenuCloseReason,
+  GraphView,
+  GraphSurfaceHandle,
+} from '@sudobility/components';
 
-/** ActionButton: 23 shared props. */
+/** ActionButton: 30 shared props. */
 export declare const ActionButton: ComponentType<
   Shared<
     typeof Web.ActionButton,
@@ -81,27 +149,56 @@ export declare const ActionButton: ComponentType<
     | 'loadingText'
     | 'showSpinner'
     | 'className'
-    | 'disabled'
     | 'aria-label'
-    | 'href'
     | 'id'
-    | 'variant'
-    | 'type'
-    | 'size'
-    | 'aria-controls'
-    | 'aria-expanded'
+    | 'testID'
+    | 'title'
+    | 'data'
+    | 'handle'
     | 'aria-live'
+    | 'aria-expanded'
+    | 'aria-controls'
+    | 'disabled'
+    | 'href'
     | 'aria-pressed'
+    | 'keepFocus'
+    | 'type'
+    | 'aria-haspopup'
+    | 'variant'
+    | 'size'
     | 'animation'
-    | 'download',
+    | 'download'
+    | 'loading',
     'children'
   > & {
     onClick?: UiHandler<UiPointerEvent>;
     onPointerDown?: UiHandler<UiPointerEvent>;
     onPointerUp?: UiHandler<UiPointerEvent>;
-    'aria-busy'?: boolean;
     'aria-hidden'?: boolean;
+    'aria-busy'?: boolean;
   }
+>;
+
+/** ActionMenu: 17 shared props. */
+export declare const ActionMenu: ComponentType<
+  Shared<
+    typeof Web.ActionMenu,
+    | 'title'
+    | 'aria-label'
+    | 'density'
+    | 'itemClassName'
+    | 'passThrough'
+    | 'cancelLabel'
+    | 'className'
+    | 'anchor'
+    | 'placement'
+    | 'align'
+    | 'onPresenterError'
+    | 'subject'
+    | 'hint'
+    | 'testID',
+    'open' | 'onClose' | 'items'
+  >
 >;
 
 /** AddressLink: 8 shared props. */
@@ -153,9 +250,9 @@ export declare const ArrowLeftIcon: ComponentType<
     typeof Web.ArrowLeftIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -168,9 +265,9 @@ export declare const ArrowRightIcon: ComponentType<
     typeof Web.ArrowRightIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -245,9 +342,9 @@ export declare const Bars3Icon: ComponentType<
     typeof Web.Bars3Icon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -260,9 +357,9 @@ export declare const BellIcon: ComponentType<
     typeof Web.BellIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -275,19 +372,53 @@ export declare const BellSlashIcon: ComponentType<
     typeof Web.BellSlashIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
   >
 >;
 
-/** Box: 14 shared props. */
+/** Box: 49 shared props. */
 export declare const Box: ComponentType<
   Shared<
     typeof Web.Box,
+    | 'as'
+    | 'role'
+    | 'aria-label'
+    | 'id'
+    | 'testID'
+    | 'title'
+    | 'data'
+    | 'dynamicStyle'
+    | 'dir'
+    | 'fixed'
+    | 'onSubmit'
+    | 'onKeyDown'
+    | 'onResize'
+    | 'handle'
+    | 'tabIndex'
+    | 'onPressAt'
+    | 'onHoverChange'
+    | 'aria-hidden'
+    | 'aria-live'
+    | 'aria-labelledby'
+    | 'aria-describedby'
+    | 'aria-expanded'
+    | 'aria-selected'
+    | 'aria-checked'
+    | 'aria-busy'
+    | 'aria-disabled'
+    | 'aria-modal'
+    | 'aria-current'
+    | 'aria-level'
+    | 'aria-controls'
+    | 'aria-valuenow'
+    | 'aria-valuemin'
+    | 'aria-valuemax'
+    | 'aria-valuetext'
     | 'p'
     | 'px'
     | 'py'
@@ -300,7 +431,11 @@ export declare const Box: ComponentType<
     | 'shadow'
     | 'className',
     'children'
-  > & { w?: 'auto' | 'full'; h?: 'auto' | 'full' }
+  > & {
+    onClick?: UiHandler<UiPointerEvent>;
+    w?: 'auto' | 'full';
+    h?: 'auto' | 'full';
+  }
 >;
 
 /** Breadcrumb: 2 shared props. */
@@ -313,17 +448,24 @@ export declare const BreadcrumbNav: ComponentType<
   Shared<typeof Web.BreadcrumbNav, 'separator' | 'className', 'items'>
 >;
 
-/** Button: 20 shared props. */
+/** Button: 27 shared props. */
 export declare const Button: ComponentType<
   Shared<
     typeof Web.Button,
     | 'href'
     | 'download'
+    | 'handle'
     | 'aria-expanded'
+    | 'loading'
+    | 'testID'
+    | 'keepFocus'
+    | 'aria-haspopup'
+    | 'data'
     | 'disabled'
     | 'type'
     | 'className'
     | 'id'
+    | 'title'
     | 'aria-controls'
     | 'aria-label'
     | 'aria-live'
@@ -431,9 +573,9 @@ export declare const ChartBarIcon: ComponentType<
     typeof Web.ChartBarIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -446,9 +588,9 @@ export declare const CheckCircleIcon: ComponentType<
     typeof Web.CheckCircleIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -461,9 +603,9 @@ export declare const CheckCircleIconSolid: ComponentType<
     typeof Web.CheckCircleIconSolid,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -476,9 +618,9 @@ export declare const CheckIcon: ComponentType<
     typeof Web.CheckIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -491,9 +633,9 @@ export declare const CheckIconSolid: ComponentType<
     typeof Web.CheckIconSolid,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -509,7 +651,7 @@ export declare const CheckableSelect: ComponentType<
   >
 >;
 
-/** Checkbox: 14 shared props. */
+/** Checkbox: 21 shared props. */
 export declare const Checkbox: ComponentType<
   Shared<
     typeof Web.Checkbox,
@@ -523,10 +665,17 @@ export declare const Checkbox: ComponentType<
     | 'variant'
     | 'className'
     | 'id'
+    | 'name'
+    | 'value'
     | 'required'
     | 'indeterminate'
     | 'error'
-    | 'errorMessage',
+    | 'errorMessage'
+    | 'aria-label'
+    | 'title'
+    | 'testID'
+    | 'data'
+    | 'native',
     never
   >
 >;
@@ -537,9 +686,9 @@ export declare const ChevronDownIcon: ComponentType<
     typeof Web.ChevronDownIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -552,9 +701,9 @@ export declare const ChevronLeftIcon: ComponentType<
     typeof Web.ChevronLeftIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -567,9 +716,9 @@ export declare const ChevronRightIcon: ComponentType<
     typeof Web.ChevronRightIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -582,9 +731,9 @@ export declare const ChevronUpIcon: ComponentType<
     typeof Web.ChevronUpIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -597,9 +746,9 @@ export declare const ClockIcon: ComponentType<
     typeof Web.ClockIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -611,15 +760,35 @@ export declare const Code: ComponentType<
   Shared<typeof Web.Code, 'size' | 'variant' | 'className', 'children'>
 >;
 
+/** CodeBlock: 12 shared props. */
+export declare const CodeBlock: ComponentType<
+  Shared<
+    typeof Web.CodeBlock,
+    | 'code'
+    | 'language'
+    | 'title'
+    | 'className'
+    | 'showCopy'
+    | 'showHeader'
+    | 'copyLabel'
+    | 'onCopy'
+    | 'copyIcon'
+    | 'copiedIcon'
+    | 'emptyText'
+    | 'testID',
+    never
+  >
+>;
+
 /** CodeBracketIcon: 7 shared props. */
 export declare const CodeBracketIcon: ComponentType<
   Shared<
     typeof Web.CodeBracketIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -641,9 +810,9 @@ export declare const Cog6ToothIcon: ComponentType<
     typeof Web.Cog6ToothIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -718,9 +887,9 @@ export declare const CreditCardIcon: ComponentType<
     typeof Web.CreditCardIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -733,9 +902,9 @@ export declare const CurrencyDollarIcon: ComponentType<
     typeof Web.CurrencyDollarIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -748,9 +917,9 @@ export declare const CurrencyDollarIconSolid: ComponentType<
     typeof Web.CurrencyDollarIconSolid,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -802,6 +971,24 @@ export declare const Dialog: ComponentType<
   >
 >;
 
+/** Disclosure: 12 shared props. */
+export declare const Disclosure: ComponentType<
+  Shared<
+    typeof Web.Disclosure,
+    | 'open'
+    | 'defaultOpen'
+    | 'onOpenChange'
+    | 'disabled'
+    | 'className'
+    | 'summaryClassName'
+    | 'contentClassName'
+    | 'testID'
+    | 'summaryTestID'
+    | 'marker',
+    'summary' | 'children'
+  >
+>;
+
 /** Divider: 8 shared props. */
 export declare const Divider: ComponentType<
   Shared<
@@ -824,12 +1011,49 @@ export declare const DocumentTextIcon: ComponentType<
     typeof Web.DocumentTextIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
+  >
+>;
+
+/** DragSurface: 15 shared props. */
+export declare const DragSurface: ComponentType<
+  Shared<
+    typeof Web.DragSurface,
+    | 'children'
+    | 'onDragStart'
+    | 'onDragMove'
+    | 'onDragEnd'
+    | 'disabled'
+    | 'className'
+    | 'testID'
+    | 'onDragCancel'
+    | 'relativeTo'
+    | 'stopPropagation'
+    | 'as'
+    | 'title'
+    | 'aria-label'
+    | 'data'
+    | 'dynamicStyle',
+    never
+  >
+>;
+
+/** DropZone: 7 shared props. */
+export declare const DropZone: ComponentType<
+  Shared<
+    typeof Web.DropZone,
+    | 'children'
+    | 'accept'
+    | 'disabled'
+    | 'className'
+    | 'activeClassName'
+    | 'testID',
+    'onFiles'
   >
 >;
 
@@ -857,9 +1081,9 @@ export declare const EnvelopeIcon: ComponentType<
     typeof Web.EnvelopeIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -872,9 +1096,9 @@ export declare const ExclamationTriangleIcon: ComponentType<
     typeof Web.ExclamationTriangleIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -887,9 +1111,9 @@ export declare const ExclamationTriangleIconSolid: ComponentType<
     typeof Web.ExclamationTriangleIconSolid,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -911,9 +1135,9 @@ export declare const EyeSlashIcon: ComponentType<
     typeof Web.EyeSlashIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -935,7 +1159,7 @@ export declare const FadeInImage: ComponentType<
     | 'id'
     | 'aria-live',
     'alt'
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
 /** FadeInScale: 3 shared props. */
@@ -973,7 +1197,7 @@ export declare const FeatureGrid: ComponentType<
   > & { cardVariant?: 'card' | 'default' | 'minimal' }
 >;
 
-/** Flex: 19 shared props. */
+/** Flex: 54 shared props. */
 export declare const Flex: ComponentType<
   Shared<
     typeof Web.Flex,
@@ -984,6 +1208,40 @@ export declare const Flex: ComponentType<
     | 'gap'
     | 'className'
     | 'p'
+    | 'as'
+    | 'role'
+    | 'aria-label'
+    | 'id'
+    | 'testID'
+    | 'title'
+    | 'data'
+    | 'dynamicStyle'
+    | 'dir'
+    | 'fixed'
+    | 'onSubmit'
+    | 'onKeyDown'
+    | 'onResize'
+    | 'handle'
+    | 'tabIndex'
+    | 'onPressAt'
+    | 'onHoverChange'
+    | 'aria-hidden'
+    | 'aria-live'
+    | 'aria-labelledby'
+    | 'aria-describedby'
+    | 'aria-expanded'
+    | 'aria-selected'
+    | 'aria-checked'
+    | 'aria-busy'
+    | 'aria-disabled'
+    | 'aria-modal'
+    | 'aria-current'
+    | 'aria-level'
+    | 'aria-controls'
+    | 'aria-valuenow'
+    | 'aria-valuemin'
+    | 'aria-valuemax'
+    | 'aria-valuetext'
     | 'px'
     | 'py'
     | 'm'
@@ -994,7 +1252,11 @@ export declare const Flex: ComponentType<
     | 'rounded'
     | 'shadow',
     'children'
-  > & { w?: 'auto' | 'full'; h?: 'auto' | 'full' }
+  > & {
+    onClick?: UiHandler<UiPointerEvent>;
+    w?: 'auto' | 'full';
+    h?: 'auto' | 'full';
+  }
 >;
 
 /** FloatingPanel: 8 shared props. */
@@ -1066,9 +1328,9 @@ export declare const GlobeAltIcon: ComponentType<
     typeof Web.GlobeAltIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1084,6 +1346,38 @@ export declare const GradientIconContainer: ComponentType<
   > & {
     variant?: 'blue-purple' | 'custom' | 'gray' | 'green-blue' | 'orange-red';
   }
+>;
+
+/** GraphSurface: 30 shared props. */
+export declare const GraphSurface: ComponentType<
+  Shared<
+    typeof Web.GraphSurface,
+    | 'padding'
+    | 'routing'
+    | 'direction'
+    | 'onNodePress'
+    | 'onNodeHover'
+    | 'onBackgroundPress'
+    | 'zoomable'
+    | 'doubleClickZoom'
+    | 'minimap'
+    | 'minimapClassName'
+    | 'minimapLabel'
+    | 'onViewChange'
+    | 'handle'
+    | 'minZoom'
+    | 'maxZoom'
+    | 'fitView'
+    | 'controls'
+    | 'zoomInLabel'
+    | 'zoomOutLabel'
+    | 'fitViewLabel'
+    | 'background'
+    | 'aria-label'
+    | 'className'
+    | 'testID',
+    'nodes' | 'edges' | 'renderNode' | 'width' | 'height' | 'viewportHeight'
+  >
 >;
 
 /** Grid: 5 shared props. */
@@ -1128,9 +1422,9 @@ export declare const HomeIcon: ComponentType<
     typeof Web.HomeIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1162,7 +1456,7 @@ export declare const IconText: ComponentType<
   >
 >;
 
-/** Image: 13 shared props. */
+/** Image: 17 shared props. */
 export declare const Image: ComponentType<
   Shared<
     typeof Web.Image,
@@ -1170,13 +1464,17 @@ export declare const Image: ComponentType<
     | 'width'
     | 'height'
     | 'objectFit'
+    | 'objectPosition'
     | 'loading'
     | 'showLoader'
     | 'rounded'
     | 'border'
     | 'className'
     | 'onLoad'
-    | 'onError',
+    | 'onError'
+    | 'testID'
+    | 'title'
+    | 'fadeDuration',
     'src' | 'alt'
   >
 >;
@@ -1187,9 +1485,9 @@ export declare const InboxIcon: ComponentType<
     typeof Web.InboxIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1227,22 +1525,39 @@ export declare const InformationCircleIcon: ComponentType<
     typeof Web.InformationCircleIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
   >
 >;
 
-/** Input: 25 shared props. */
+/** Input: 43 shared props. */
 export declare const Input: ComponentType<
   Shared<
     typeof Web.Input,
     | 'type'
     | 'autoCapitalize'
     | 'autoComplete'
+    | 'min'
+    | 'max'
+    | 'readOnly'
+    | 'required'
+    | 'spellCheck'
+    | 'testID'
+    | 'data'
+    | 'step'
+    | 'aria-invalid'
+    | 'title'
+    | 'handle'
+    | 'selectOnFocus'
+    | 'unstyled'
+    | 'stopPressPropagation'
+    | 'onDoubleClick'
+    | 'multiline'
+    | 'numberOfLines'
     | 'disabled'
     | 'maxLength'
     | 'name'
@@ -1261,6 +1576,7 @@ export declare const Input: ComponentType<
     onFocus?: UiHandler<UiFieldEvent>;
     onBlur?: UiHandler<UiFieldEvent>;
     onKeyDown?: UiHandler<UiKeyboardEvent>;
+    onClick?: UiHandler<UiPointerEvent>;
     onSelect?: UiHandler<UiFieldEvent>;
     value?: string;
     defaultValue?: string;
@@ -1281,9 +1597,9 @@ export declare const KeyIcon: ComponentType<
     typeof Web.KeyIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1306,29 +1622,50 @@ export declare const KeyValuePair: ComponentType<
   >
 >;
 
+/** KeyboardShortcutRoot: 1 shared props. */
+export declare const KeyboardShortcutRoot: ComponentType<
+  Shared<typeof Web.KeyboardShortcutRoot, 'children', never>
+>;
+
 /** Label: 8 shared props. */
 export declare const Label: ComponentType<
   Shared<
     typeof Web.Label,
     'className' | 'aria-label' | 'id' | 'aria-live' | 'htmlFor',
     'children'
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
-/** LazyFlatList: 7 shared props, generic over T. */
+/** LazyFlatList: 13 shared props, generic over T. */
 export declare const LazyFlatList: <T>(
   props: SharedOf<
     Parameters<typeof Web.LazyFlatList<T>>[0],
-    'className' | 'empty' | 'footer' | 'onEndReached',
+    | 'className'
+    | 'empty'
+    | 'footer'
+    | 'onEndReached'
+    | 'header'
+    | 'numColumns'
+    | 'gap'
+    | 'contentContainerStyle'
+    | 'onRefresh'
+    | 'refreshing',
     'items' | 'renderItem' | 'keyExtractor'
   >
 ) => ReturnType<typeof Web.LazyFlatList>;
 
-/** LevelSlider: 9 shared props. */
+/** LevelSlider: 11 shared props. */
 export declare const LevelSlider: ComponentType<
   Shared<
     typeof Web.LevelSlider,
-    'min' | 'max' | 'step' | 'disabled' | 'onSlidingComplete' | 'className',
+    | 'min'
+    | 'max'
+    | 'step'
+    | 'disabled'
+    | 'onSlidingComplete'
+    | 'className'
+    | 'id'
+    | 'aria-valuetext',
     'label' | 'value' | 'onChange'
   >
 >;
@@ -1425,6 +1762,15 @@ export declare const Logo: ComponentType<
   >
 >;
 
+/** Markdown: 6 shared props. */
+export declare const Markdown: ComponentType<
+  Shared<
+    typeof Web.Markdown,
+    'variant' | 'allowHtml' | 'onLinkPress' | 'className' | 'testID',
+    'children'
+  >
+>;
+
 /** Masonry: 4 shared props. */
 export declare const Masonry: ComponentType<
   Shared<typeof Web.Masonry, 'columns' | 'gap' | 'className', 'children'>
@@ -1460,9 +1806,9 @@ export declare const MegaphoneIcon: ComponentType<
     typeof Web.MegaphoneIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1475,9 +1821,9 @@ export declare const MinusIcon: ComponentType<
     typeof Web.MinusIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1527,6 +1873,22 @@ export declare const MultiSelect: ComponentType<
   >
 >;
 
+/** NativeSelect: 10 shared props. */
+export declare const NativeSelect: ComponentType<
+  Shared<
+    typeof Web.NativeSelect,
+    | 'aria-label'
+    | 'placeholder'
+    | 'disabled'
+    | 'className'
+    | 'id'
+    | 'testID'
+    | 'data',
+    'value' | 'onChange' | 'options',
+    'value'
+  >
+>;
+
 /** NavigationList: 5 shared props. */
 export declare const NavigationList: ComponentType<
   Shared<
@@ -1551,6 +1913,25 @@ export declare const NumberInput: ComponentType<
     | 'className',
     'value' | 'onChange'
   >
+>;
+
+/** OutsidePressBox: 7 shared props. */
+export declare const OutsidePressBox: ComponentType<
+  Shared<
+    typeof Web.OutsidePressBox,
+    | 'children'
+    | 'enabled'
+    | 'className'
+    | 'testID'
+    | 'pressEvent'
+    | 'nativeLayer',
+    'onOutsidePress'
+  >
+>;
+
+/** OutsidePressLayer: 2 shared props. */
+export declare const OutsidePressLayer: ComponentType<
+  Shared<typeof Web.OutsidePressLayer, 'enabled', 'onPress'>
 >;
 
 /** Overlay: 5 shared props. */
@@ -1605,9 +1986,9 @@ export declare const PaperAirplaneIcon: ComponentType<
     typeof Web.PaperAirplaneIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1620,12 +2001,30 @@ export declare const PaperClipIcon: ComponentType<
     typeof Web.PaperClipIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
+  >
+>;
+
+/** PasteArea: 5 shared props. */
+export declare const PasteArea: ComponentType<
+  Shared<
+    typeof Web.PasteArea,
+    'children' | 'preventDefault' | 'disabled' | 'className',
+    'onPaste'
+  >
+>;
+
+/** PersistentFileInput: 6 shared props. */
+export declare const PersistentFileInput: ComponentType<
+  Shared<
+    typeof Web.PersistentFileInput,
+    'accept' | 'multiple' | 'disabled' | 'testID',
+    'onFiles' | 'children'
   >
 >;
 
@@ -1649,9 +2048,9 @@ export declare const PlusIcon: ComponentType<
     typeof Web.PlusIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1672,16 +2071,23 @@ export declare const Portal: ComponentType<
   Shared<typeof Web.Portal, never, 'children'>
 >;
 
-/** PositionSlider: 9 shared props. */
+/** PositionSlider: 11 shared props. */
 export declare const PositionSlider: ComponentType<
   Shared<
     typeof Web.PositionSlider,
-    'min' | 'max' | 'step' | 'disabled' | 'onSlidingComplete' | 'className',
+    | 'min'
+    | 'max'
+    | 'step'
+    | 'disabled'
+    | 'onSlidingComplete'
+    | 'className'
+    | 'id'
+    | 'aria-valuetext',
     'label' | 'value' | 'onChange'
   >
 >;
 
-/** Pressable: 13 shared props. */
+/** Pressable: 36 shared props. */
 export declare const Pressable: ComponentType<
   Shared<
     typeof Web.Pressable,
@@ -1694,7 +2100,30 @@ export declare const Pressable: ComponentType<
     | 'href'
     | 'target'
     | 'id'
-    | 'testID',
+    | 'testID'
+    | 'onLongPress'
+    | 'aria-pressed'
+    | 'aria-selected'
+    | 'aria-checked'
+    | 'title'
+    | 'activeOpacity'
+    | 'keepFocus'
+    | 'type'
+    | 'aria-expanded'
+    | 'aria-haspopup'
+    | 'aria-controls'
+    | 'data'
+    | 'dynamicStyle'
+    | 'hitSlop'
+    | 'onHoverChange'
+    | 'dimDisabled'
+    | 'onDoubleClick'
+    | 'aria-busy'
+    | 'aria-description'
+    | 'ripple'
+    | 'onPointerCancel'
+    | 'capturePointer'
+    | 'as',
     never
   > & {
     onClick?: UiHandler<UiPointerEvent>;
@@ -1753,15 +2182,113 @@ export declare const QuickActions: ComponentType<
   >
 >;
 
+/** Radio: 6 shared props. */
+export declare const Radio: ComponentType<
+  Shared<
+    typeof Web.Radio,
+    'children' | 'label' | 'disabled' | 'className' | 'testID',
+    'value'
+  >
+>;
+
+/** RadioGroup: 15 shared props. */
+export declare const RadioGroup: ComponentType<
+  Shared<
+    typeof Web.RadioGroup,
+    | 'name'
+    | 'options'
+    | 'children'
+    | 'label'
+    | 'hideLabel'
+    | 'orientation'
+    | 'disabled'
+    | 'error'
+    | 'errorMessage'
+    | 'required'
+    | 'size'
+    | 'renderOption'
+    | 'className',
+    'value' | 'onChange'
+  >
+>;
+
+/** ReorderItem: 24 shared props. */
+export declare const ReorderItem: ComponentType<
+  Shared<
+    typeof Web.ReorderItem,
+    | 'children'
+    | 'className'
+    | 'activeClassName'
+    | 'draggingClassName'
+    | 'beforeClassName'
+    | 'afterClassName'
+    | 'disabled'
+    | 'draggable'
+    | 'dropMarker'
+    | 'accepts'
+    | 'onClick'
+    | 'onDoubleClick'
+    | 'onContextMenu'
+    | 'onDragStart'
+    | 'onDragOver'
+    | 'onDragEnd'
+    | 'reveal'
+    | 'as'
+    | 'data'
+    | 'dynamicStyle'
+    | 'moveUpLabel'
+    | 'moveDownLabel'
+    | 'testID',
+    'id'
+  >
+>;
+
+/** ReorderList: 15 shared props. */
+export declare const ReorderList: ComponentType<
+  Shared<
+    typeof Web.ReorderList,
+    | 'children'
+    | 'disabled'
+    | 'className'
+    | 'aria-label'
+    | 'testID'
+    | 'as'
+    | 'axis'
+    | 'group'
+    | 'listId'
+    | 'columns'
+    | 'columnClassName'
+    | 'data'
+    | 'dynamicStyle'
+    | 'hideMoveButtons',
+    'onReorder'
+  >
+>;
+
+/** Reveal: 9 shared props. */
+export declare const Reveal: ComponentType<
+  Shared<
+    typeof Web.Reveal,
+    | 'role'
+    | 'aria-label'
+    | 'className'
+    | 'contentClassName'
+    | 'closedClassName'
+    | 'durationMs'
+    | 'testID',
+    'open' | 'children'
+  >
+>;
+
 /** RocketLaunchIcon: 7 shared props. */
 export declare const RocketLaunchIcon: ComponentType<
   Shared<
     typeof Web.RocketLaunchIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -1784,11 +2311,22 @@ export declare const Row: ComponentType<
   >
 >;
 
-/** ScrollArea: 5 shared props. */
+/** ScrollArea: 14 shared props. */
 export declare const ScrollArea: ComponentType<
   Shared<
     typeof Web.ScrollArea,
-    'hideScrollbar' | 'direction' | 'className',
+    | 'hideScrollbar'
+    | 'direction'
+    | 'className'
+    | 'aria-label'
+    | 'keyboardShouldPersistTaps'
+    | 'testID'
+    | 'handle'
+    | 'onScroll'
+    | 'onResize'
+    | 'scrollEnabled'
+    | 'bounces'
+    | 'centerContent',
     'children'
   > & { maxHeight?: number }
 >;
@@ -1861,9 +2399,9 @@ export declare const Select: ComponentType<
   >
 >;
 
-/** SelectContent: 1 shared props. */
+/** SelectContent: 2 shared props. */
 export declare const SelectContent: ComponentType<
-  Shared<typeof Web.SelectContent, 'children', never>
+  Shared<typeof Web.SelectContent, 'children' | 'onCloseAutoFocus', never>
 >;
 
 /** SelectGroup: 1 shared props. */
@@ -1871,9 +2409,13 @@ export declare const SelectGroup: ComponentType<
   Shared<typeof Web.SelectGroup, 'children', never>
 >;
 
-/** SelectItem: 3 shared props. */
+/** SelectItem: 6 shared props. */
 export declare const SelectItem: ComponentType<
-  Shared<typeof Web.SelectItem, 'children' | 'disabled', 'value'>
+  Shared<
+    typeof Web.SelectItem,
+    'children' | 'title' | 'disabled' | 'testID' | 'data',
+    'value'
+  >
 >;
 
 /** SelectLabel: 1 shared props. */
@@ -1881,18 +2423,26 @@ export declare const SelectLabel: ComponentType<
   Shared<typeof Web.SelectLabel, 'children', never>
 >;
 
-/** SelectTrigger: 5 shared props. */
+/** SelectTrigger: 11 shared props. */
 export declare const SelectTrigger: ComponentType<
   Shared<
     typeof Web.SelectTrigger,
-    'className' | 'children' | 'disabled' | 'title',
+    | 'className'
+    | 'children'
+    | 'aria-label'
+    | 'id'
+    | 'title'
+    | 'disabled'
+    | 'aria-invalid'
+    | 'testID'
+    | 'data',
     never
-  > & { value?: string }
+  > & { onKeyDown?: UiHandler<UiKeyboardEvent>; value?: string }
 >;
 
-/** SelectValue: 0 shared props. */
+/** SelectValue: 1 shared props. */
 export declare const SelectValue: ComponentType<
-  Shared<typeof Web.SelectValue, never, never>
+  Shared<typeof Web.SelectValue, 'placeholder', never>
 >;
 
 /** Separator: 4 shared props. */
@@ -1922,16 +2472,18 @@ export declare const Sheet: ComponentType<
   >
 >;
 
-/** SheetSelector: 9 shared props. */
+/** SheetSelector: 11 shared props. */
 export declare const SheetSelector: ComponentType<
   Shared<
     typeof Web.SheetSelector,
     | 'title'
     | 'placeholder'
     | 'disabled'
+    | 'size'
     | 'emptyMessage'
     | 'cancelLabel'
-    | 'className',
+    | 'className'
+    | 'aria-label',
     'options' | 'value' | 'onChange'
   >
 >;
@@ -1942,9 +2494,9 @@ export declare const ShieldCheckIcon: ComponentType<
     typeof Web.ShieldCheckIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -2037,20 +2589,29 @@ export declare const SparklesIcon: ComponentType<
     typeof Web.SparklesIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
   >
 >;
 
-/** Spinner: 5 shared props. */
+/** Spinner: 10 shared props. */
 export declare const Spinner: ComponentType<
   Shared<
     typeof Web.Spinner,
-    'size' | 'variant' | 'className' | 'ariaLabel' | 'loadingText',
+    | 'size'
+    | 'variant'
+    | 'className'
+    | 'ariaLabel'
+    | 'loadingText'
+    | 'tone'
+    | 'color'
+    | 'pixelSize'
+    | 'aria-hidden'
+    | 'testID',
     never
   >
 >;
@@ -2101,9 +2662,9 @@ export declare const StarIcon: ComponentType<
     typeof Web.StarIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -2116,9 +2677,9 @@ export declare const StarIconSolid: ComponentType<
     typeof Web.StarIconSolid,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -2143,21 +2704,317 @@ export declare const StepList: ComponentType<
   >
 >;
 
-/** Switch: 11 shared props. */
+/** Svg: 22 shared props. */
+export declare const Svg: ComponentType<
+  Shared<
+    typeof Web.Svg,
+    | 'children'
+    | 'width'
+    | 'height'
+    | 'viewBox'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgCircle: 21 shared props. */
+export declare const SvgCircle: ComponentType<
+  Shared<
+    typeof Web.SvgCircle,
+    | 'cx'
+    | 'cy'
+    | 'r'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgDefs: 1 shared props. */
+export declare const SvgDefs: ComponentType<
+  Shared<typeof Web.SvgDefs, 'children', never>
+>;
+
+/** SvgEllipse: 22 shared props. */
+export declare const SvgEllipse: ComponentType<
+  Shared<
+    typeof Web.SvgEllipse,
+    | 'cx'
+    | 'cy'
+    | 'rx'
+    | 'ry'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgG: 19 shared props. */
+export declare const SvgG: ComponentType<
+  Shared<
+    typeof Web.SvgG,
+    | 'children'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgLine: 25 shared props. */
+export declare const SvgLine: ComponentType<
+  Shared<
+    typeof Web.SvgLine,
+    | 'x1'
+    | 'y1'
+    | 'x2'
+    | 'y2'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title'
+    | 'markerStart'
+    | 'markerMid'
+    | 'markerEnd',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgMarker: 9 shared props. */
+export declare const SvgMarker: ComponentType<
+  Shared<
+    typeof Web.SvgMarker,
+    | 'children'
+    | 'markerWidth'
+    | 'markerHeight'
+    | 'refX'
+    | 'refY'
+    | 'orient'
+    | 'markerUnits'
+    | 'viewBox',
+    'id'
+  >
+>;
+
+/** SvgPath: 23 shared props. */
+export declare const SvgPath: ComponentType<
+  Shared<
+    typeof Web.SvgPath,
+    | 'fillRule'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title'
+    | 'markerStart'
+    | 'markerMid'
+    | 'markerEnd',
+    'd'
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgPolyline: 22 shared props. */
+export declare const SvgPolyline: ComponentType<
+  Shared<
+    typeof Web.SvgPolyline,
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title'
+    | 'markerStart'
+    | 'markerMid'
+    | 'markerEnd',
+    'points'
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgRect: 24 shared props. */
+export declare const SvgRect: ComponentType<
+  Shared<
+    typeof Web.SvgRect,
+    | 'x'
+    | 'y'
+    | 'width'
+    | 'height'
+    | 'rx'
+    | 'ry'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SvgText: 26 shared props. */
+export declare const SvgText: ComponentType<
+  Shared<
+    typeof Web.SvgText,
+    | 'children'
+    | 'x'
+    | 'y'
+    | 'fontSize'
+    | 'fontWeight'
+    | 'fontStyle'
+    | 'fontFamily'
+    | 'textAnchor'
+    | 'className'
+    | 'testID'
+    | 'data'
+    | 'aria-label'
+    | 'aria-hidden'
+    | 'role'
+    | 'transform'
+    | 'fill'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeDasharray'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'opacity'
+    | 'fillOpacity'
+    | 'strokeOpacity'
+    | 'title',
+    never
+  > & { onClick?: UiHandler<UiPointerEvent> }
+>;
+
+/** SwipeActions: 4 shared props. */
+export declare const SwipeActions: ComponentType<
+  Shared<
+    typeof Web.SwipeActions,
+    'actionsClassName',
+    'children' | 'renderActions' | 'actionsWidth'
+  >
+>;
+
+/** Switch: 12 shared props. */
 export declare const Switch: ComponentType<
   Shared<
     typeof Web.Switch,
+    | 'testID'
     | 'className'
     | 'children'
-    | 'disabled'
     | 'aria-label'
     | 'id'
+    | 'aria-live'
+    | 'disabled'
     | 'checked'
     | 'defaultChecked'
-    | 'aria-live'
     | 'onCheckedChange',
     never
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
 /** Table: 11 shared props, generic over T. */
@@ -2183,12 +3040,12 @@ export declare const Tabs: ComponentType<
     | 'className'
     | 'aria-label'
     | 'id'
+    | 'aria-live'
     | 'value'
     | 'defaultValue'
-    | 'aria-live'
     | 'onValueChange',
     'children'
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
 /** TabsContent: 8 shared props. */
@@ -2197,7 +3054,7 @@ export declare const TabsContent: ComponentType<
     typeof Web.TabsContent,
     'className' | 'aria-label' | 'id' | 'aria-live',
     'children' | 'value'
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
 /** TabsList: 7 shared props. */
@@ -2206,7 +3063,7 @@ export declare const TabsList: ComponentType<
     typeof Web.TabsList,
     'className' | 'aria-label' | 'id' | 'aria-live',
     'children'
-  > & { 'aria-busy'?: boolean; 'aria-hidden'?: boolean }
+  > & { 'aria-hidden'?: boolean; 'aria-busy'?: boolean }
 >;
 
 /** TabsTrigger: 4 shared props. */
@@ -2214,7 +3071,7 @@ export declare const TabsTrigger: ComponentType<
   Shared<typeof Web.TabsTrigger, 'className' | 'disabled', 'children' | 'value'>
 >;
 
-/** Text: 15 shared props. */
+/** Text: 28 shared props. */
 export declare const Text: ComponentType<
   Shared<
     typeof Web.Text,
@@ -2230,16 +3087,32 @@ export declare const Text: ComponentType<
     | 'role'
     | 'aria-live'
     | 'aria-label'
-    | 'className',
+    | 'className'
+    | 'id'
+    | 'htmlFor'
+    | 'testID'
+    | 'title'
+    | 'data'
+    | 'dynamicStyle'
+    | 'dir'
+    | 'aria-hidden'
+    | 'href'
+    | 'target'
+    | 'pressRole'
+    | 'bare',
     'children'
-  > & { align?: 'center' | 'left' | 'right' }
+  > & {
+    onClick?: UiHandler<UiPointerEvent>;
+    align?: 'center' | 'left' | 'right';
+  }
 >;
 
-/** TextArea: 13 shared props. */
+/** TextArea: 29 shared props. */
 export declare const TextArea: ComponentType<
   Shared<
     typeof Web.TextArea,
     | 'placeholder'
+    | 'rows'
     | 'disabled'
     | 'readOnly'
     | 'showCount'
@@ -2248,9 +3121,23 @@ export declare const TextArea: ComponentType<
     | 'className'
     | 'id'
     | 'aria-label'
-    | 'autoCapitalize',
+    | 'autoCapitalize'
+    | 'name'
+    | 'required'
+    | 'spellCheck'
+    | 'onBlur'
+    | 'onFocus'
+    | 'testID'
+    | 'data'
+    | 'title'
+    | 'autoFocus'
+    | 'enterKeyHint'
+    | 'handle'
+    | 'selectOnFocus'
+    | 'unstyled'
+    | 'stopPressPropagation',
     'value' | 'onChange'
-  > & { autoCorrect?: string }
+  > & { onKeyDown?: UiHandler<UiKeyboardEvent>; autoCorrect?: string }
 >;
 
 /** TextInputModal: 14 shared props. */
@@ -2320,9 +3207,9 @@ export declare const TrashIcon: ComponentType<
     typeof Web.TrashIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -2358,9 +3245,9 @@ export declare const UserGroupIcon: ComponentType<
     typeof Web.UserGroupIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never
@@ -2396,9 +3283,9 @@ export declare const XMarkIcon: ComponentType<
     typeof Web.XMarkIcon,
     | 'className'
     | 'aria-label'
+    | 'aria-hidden'
     | 'height'
     | 'width'
-    | 'aria-hidden'
     | 'strokeWidth'
     | 'title',
     never

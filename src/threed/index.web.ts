@@ -1,2 +1,2 @@
-// The web (three + @react-three/fiber) implementation of ./contract.ts.
-export {};
+// The web (three.js `WebGLRenderer`) implementation of ./contract.ts (./web).
+export * from './web';

@@ -1,6 +1,6 @@
 // Shared code as a product library writes it, against the contract only.
 // It must compile; reading what RN cannot provide must not.
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   Button,
@@ -17,6 +17,58 @@ import {
   Theme,
   useSetPageConfig,
 } from '../../src/building_blocks/contract';
+
+import { CanvasScroller, LayeredCanvas } from '../../src/canvas/contract';
+import type {
+  CanvasContext2D,
+  CanvasScrollerHandle,
+  LayeredCanvasHandle,
+} from '../../src/canvas/contract';
+
+// A scrolling drawing as a product library writes it once: a base kept, an
+// overlay painted from the scroll handler, a caret moved without drawing.
+export function SharedScore({ height }: { height: number }) {
+  const canvas = useRef<LayeredCanvasHandle>(null);
+  const scroller = useRef<CanvasScrollerHandle>(null);
+  const grid = useCallback((ctx: CanvasContext2D) => {
+    ctx.strokeRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    // @ts-expect-error pixel read-back: not something Windows can provide
+    ctx.getImageData(0, 0, 1, 1);
+  }, []);
+  return (
+    <CanvasScroller
+      ref={scroller}
+      contentWidth={0}
+      contentHeight={height}
+      onScroll={({ top }) => {
+        canvas.current?.paint('lit', (ctx, { width, pixelRatio }) => {
+          ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, -top * pixelRatio);
+          ctx.fillRect(0, 0, width, 4);
+        });
+        canvas.current?.setLayerTransform('caret', { x: 20, y: -top });
+        void canvas.current
+          ?.presented()
+          .then(({ paintedAt, presentedAt }) => presentedAt - paintedAt);
+      }}
+      onClick={event => scroller.current?.scrollTo({ top: event.contentY })}
+    >
+      {viewport => (
+        <LayeredCanvas
+          ref={canvas}
+          width={viewport.width}
+          height={viewport.height}
+          layers={[
+            { name: 'grid', draw: grid },
+            'lit',
+            { name: 'caret', floating: true, width: 2 },
+          ]}
+          // @ts-expect-error a DOM element: not something RN can provide
+          onPointerDown={event => event.currentTarget}
+        />
+      )}
+    </CanvasScroller>
+  );
+}
 
 export function SharedForm({ onSave }: { onSave: (name: string) => void }) {
   const [name, setName] = useState('');

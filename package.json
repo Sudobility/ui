@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/ui",
-  "version": "0.0.7",
+  "version": "0.0.11",
   "description": "One UI import for web and React Native: contracts that re-export @sudobility/components(-rn), building_blocks(-rn), a canvas and a three.js surface per platform",
   "type": "module",
   "main": "./dist/index.web.js",
@@ -31,6 +31,11 @@
       "types": "./dist/components/ratelimit/contract.d.ts",
       "react-native": "./src/components/ratelimit/index.native.ts",
       "default": "./dist/components/ratelimit/index.web.js"
+    },
+    "./components/web3": {
+      "types": "./dist/components/web3/contract.d.ts",
+      "react-native": "./src/components/web3/index.native.ts",
+      "default": "./dist/components/web3/index.web.js"
     },
     "./building_blocks": {
       "types": "./dist/building_blocks/contract.d.ts",
@@ -76,7 +81,7 @@
     "verify": "bun run format:check && bun run typecheck && bun run lint && bun run test:unit && bun run build",
     "prepublishOnly": "bun run clean && bun run verify",
     "typecheck:local": "tsc --noEmit -p tsconfig.local.json",
-    "contract": "node scripts/gen-contract.mjs && prettier --write src/components src/building_blocks docs/components-pending.md docs/components-subscription-pending.md docs/components-entity-pending.md docs/components-ratelimit-pending.md docs/building-blocks-pending.md docs/building-blocks-firebase-pending.md",
+    "contract": "node scripts/gen-contract.mjs && prettier --write src/components src/building_blocks docs/components-pending.md docs/components-subscription-pending.md docs/components-entity-pending.md docs/components-ratelimit-pending.md docs/components-web3-pending.md docs/building-blocks-pending.md docs/building-blocks-firebase-pending.md",
     "audit": "node scripts/audit.mjs components > docs/components-audit.md && node scripts/audit.mjs building_blocks > docs/building-blocks-audit.md"
   },
   "keywords": [
@@ -97,10 +102,10 @@
   "peerDependencies": {
     "react": ">=18",
     "react-native": ">=0.81",
-    "@sudobility/components": "^5.3.85",
-    "@sudobility/components-rn": "^1.0.166",
-    "@sudobility/building_blocks": ">=0.0.405",
-    "@sudobility/building_blocks_rn": ">=0.0.139",
+    "@sudobility/components": "^5.3.90",
+    "@sudobility/components-rn": "^1.0.171",
+    "@sudobility/building_blocks": ">=0.0.406",
+    "@sudobility/building_blocks_rn": ">=0.0.140",
     "@sudobility/windows_canvas_rn": "^0.2.16",
     "@sudobility/threejs_windows": "^0.1.1",
     "@shopify/react-native-skia": ">=1",
@@ -153,15 +158,19 @@
     "@radix-ui/react-slot": "^1.5.6",
     "@radix-ui/react-switch": "^1.4.8",
     "@radix-ui/react-tabs": "^1.2.8",
-    "@sudobility/building_blocks": ">=0.0.405",
-    "@sudobility/building_blocks_rn": ">=0.0.139",
-    "@sudobility/components": "^5.3.85",
-    "@sudobility/components-rn": "^1.0.166",
-    "@sudobility/design": "^1.1.73",
+    "@shopify/react-native-skia": "2.13.0",
+    "@sudobility/building_blocks": ">=0.0.406",
+    "@sudobility/building_blocks_rn": ">=0.0.140",
+    "@sudobility/components": "^5.3.90",
+    "@sudobility/components-rn": "^1.0.171",
+    "@sudobility/design": "^1.1.74",
+    "@sudobility/threejs_windows": "^0.1.1",
     "@sudobility/types": "^1.11.3",
+    "@sudobility/windows_canvas_rn": "^0.2.16",
     "@types/node": "~26.6.5",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
+    "@types/three": "~0.186.0",
     "@typescript-eslint/eslint-plugin": "~8.72.0",
     "@typescript-eslint/parser": "~8.72.0",
     "class-variance-authority": "^0.7.1",
@@ -182,8 +191,11 @@
     "react-native-reanimated": "^4.9.0",
     "react-native-safe-area-context": "^5.11.1",
     "react-native-svg": "~15.16.0",
+    "react-native-webgpu": "0.30.0",
+    "react-reconciler": "0.31.0",
     "react-router-dom": "^7.18.8",
     "tailwind-merge": "^3.7.3",
+    "three": "~0.186.1",
     "typescript": "~6.0.3",
     "vitest": "~4.1.12"
   }

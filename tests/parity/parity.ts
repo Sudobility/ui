@@ -14,6 +14,9 @@ import type * as EntityNative from '../../src/components/entity/index.native';
 import type * as Ratelimit from '../../src/components/ratelimit/contract';
 import type * as RatelimitWeb from '../../src/components/ratelimit/index.web';
 import type * as RatelimitNative from '../../src/components/ratelimit/index.native';
+import type * as Web3 from '../../src/components/web3/contract';
+import type * as Web3Web from '../../src/components/web3/index.web';
+import type * as Web3Native from '../../src/components/web3/index.native';
 import type * as Blocks from '../../src/building_blocks/contract';
 import type * as BlocksWeb from '../../src/building_blocks/index.web';
 import type * as BlocksNative from '../../src/building_blocks/index.native';
@@ -40,6 +43,8 @@ export type Checks = [
   None<Offences<typeof EntityNative, typeof Entity>>,
   None<Offences<typeof RatelimitWeb, typeof Ratelimit>>,
   None<Offences<typeof RatelimitNative, typeof Ratelimit>>,
+  None<Offences<typeof Web3Web, typeof Web3>>,
+  None<Offences<typeof Web3Native, typeof Web3>>,
   None<Offences<typeof BlocksWeb, typeof Blocks>>,
   None<Offences<typeof BlocksNative, typeof Blocks>>,
   None<Offences<typeof FirebaseWeb, typeof Firebase>>,

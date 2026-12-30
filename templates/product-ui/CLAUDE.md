@@ -15,7 +15,8 @@ render these components with props. Conventions shared by every product
   (`~/projects/ui/src/<subpath>/contract.ts`) are what both platforms accept,
   so a typecheck here is the check for both. Need something the contract
   lacks? Add it to `@sudobility/components` and `@sudobility/components-rn`
-  and regenerate the contract in `ui`, never a platform file here.
+  and regenerate the contract in `ui`; platform files only as a pair under
+  `src/platform/`.
 - **Host services come through `__Pascal__UiProvider`** (`src/host.tsx`):
   `texts` (English defaults in `src/texts.ts`, the app maps its i18n onto
   them), `icons` (names in `src/icons.tsx`, defaults from the contract),
@@ -24,7 +25,14 @@ render these components with props. Conventions shared by every product
 - Components read `useTexts()`, `useIcon()`/`<Icon>`, `useNavigation()` and
   `useNotify()`; never hard-code a user-facing string.
 - Device differences branch on `UI_PLATFORM` or a capability from
-  `@sudobility/ui/components` in the same file; no `.web.tsx`/`.native.tsx`.
+  `@sudobility/ui/components` in the same file. A piece that cannot be
+  written once is a platform pair under `src/platform/` (`Name.types.ts`,
+  `Name.tsx` for web, `Name.native.tsx` for React Native): one interface,
+  two internal implementations, only the component exported.
+- Merging web and React Native never removes behaviour. A component, page
+  or feature that exists on one platform only lives in `src/native/` or
+  `src/web/` and is exported from the `./native` or `./web` subpath; the
+  app's routing decides whether it is shown.
 - Colours are the theme's semantic classes (`text-foreground`,
   `text-muted-foreground`, `bg-muted`, `bg-card`, `border-border`,
   `text-primary`, `text-destructive`) or component `variant`/`color` props,

@@ -6,6 +6,19 @@
   // receives src/ (the "react-native" condition), and its entries import
   // packages a web build does not have.
   "exclude": [
+    // The native canvas: reached only from canvas/index.native.ts.
+    "src/canvas/native.tsx",
+    "src/canvas/native-layers.tsx",
+    "src/canvas/native-pointer.ts",
+    "src/canvas/native-scroller.tsx",
+    "src/canvas/scene.ts",
+    "src/canvas/skia-layers.ts",
+    "src/canvas/backend.tsx",
+    "src/canvas/fonts.ts",
+    "src/canvas/replay.ts",
+    // The native 3D surface: reached only from threed/index.native.ts.
+    "src/threed/native.tsx",
+    "src/threed/backend.tsx",
     "**/*.native.ts",
     "**/*.native.tsx",
     "**/*.windows.ts",

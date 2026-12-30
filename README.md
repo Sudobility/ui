@@ -19,9 +19,10 @@ everywhere.
 | Import | Web | React Native |
 | --- | --- | --- |
 | `@sudobility/ui/components` | `@sudobility/components` | `@sudobility/components-rn` |
+| `@sudobility/ui/components/subscription`, `/entity`, `/ratelimit`, `/web3` (wallet screens, wallet detection) | `@sudobility/components/<domain>` | `@sudobility/components-rn/<domain>` |
 | `@sudobility/ui/building_blocks` | `@sudobility/building_blocks` | `@sudobility/building_blocks_rn` |
 | `@sudobility/ui/canvas` | HTML canvas | Skia (iOS, Android, macOS), `@sudobility/windows_canvas_rn` (Windows) |
-| `@sudobility/ui/threed` | `three` + `@react-three/fiber` | `react-native-webgpu` (iOS, Android, macOS), `@sudobility/threejs_windows` (Windows) |
+| `@sudobility/ui/threed` | `three` (`WebGLRenderer`) | `three` (`WebGPURenderer`) on `react-native-webgpu` (iOS, Android, macOS), `@sudobility/threejs_windows` (Windows, unproven) |
 
 `@sudobility/ui` holds no components of its own: it re-exports the packages
 above, and its tests fail when one of them drifts from the contract.

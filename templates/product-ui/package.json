@@ -43,14 +43,14 @@
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "@sudobility/types": "^1.11.3",
-    "@sudobility/ui": ">=0.0.6"
+    "@sudobility/ui": ">=0.0.7"
   },
   "devDependencies": {
     "@eslint/js": "~10.0.1",
     "@sudobility/components": "^5.3.85",
     "@sudobility/design": "^1.1.73",
     "@sudobility/types": "^1.11.3",
-    "@sudobility/ui": ">=0.0.6",
+    "@sudobility/ui": ">=0.0.7",
     "@testing-library/dom": "~10.4.2",
     "@testing-library/jest-dom": "~7.0.1",
     "@testing-library/react": "~16.3.3",
