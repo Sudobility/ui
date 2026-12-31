@@ -168,6 +168,9 @@ export const LayeredCanvas = forwardRef<
   const invalidated = useRef(onInvalidate);
   invalidated.current = onInvalidate;
 
+  // What each declarative layer was last drawn with.
+  const drawn = useRef(new Map<string, unknown>());
+
   // Sizes the backing stores (which clears them); every layer is asked for
   // below, once the handle is attached.
   useLayoutEffect(() => {
@@ -180,15 +183,24 @@ export const LayeredCanvas = forwardRef<
       const surface = surfaces.current.get(layer.name);
       const canvas = surface?.canvas;
       if (!surface || !canvas) continue;
-      canvas.width = pixels(layer.width, dpr);
-      canvas.height = pixels(layer.height, dpr);
+      // Writing a canvas's size clears it, also when the size is the same:
+      // write it only when it changes, and have a layer with a `draw`
+      // painted again when it was. (Effects run twice under StrictMode; a
+      // second, unneeded write here left every declarative layer blank,
+      // since its `draw` had not changed.)
+      const w = pixels(layer.width, dpr);
+      const h = pixels(layer.height, dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        drawn.current.delete(layer.name);
+      }
       place(surface, now);
     }
     // `place` reads refs only.
   }, [list, width, height, dpr]);
 
   // The declarative layers: drawn when their function or the surfaces change.
-  const drawn = useRef(new Map<string, unknown>());
   const generation = `${key}@${width}x${height}@${dpr}`;
   useLayoutEffect(() => {
     for (const layer of resolveLayers(layers, width, height)) {

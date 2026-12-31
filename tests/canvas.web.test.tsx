@@ -1,4 +1,4 @@
-import { createRef, useCallback, useState } from 'react';
+import { StrictMode, createRef, useCallback, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -379,6 +379,25 @@ describe('LayeredCanvas on the web', () => {
     expect(draws).toEqual(['grid', 'selection red']);
     host.act(() => setColor('blue'));
     expect(draws).toEqual(['grid', 'selection red', 'selection blue']);
+  });
+
+  it('leaves a declarative layer drawn when effects run twice (StrictMode)', () => {
+    const host = createHost(factory);
+    const draw = (ctx: CanvasContext2D) => ctx.fillRect(0, 0, 9, 9);
+    host.render(
+      <StrictMode>
+        <LayeredCanvas
+          width={90}
+          height={90}
+          layers={[{ name: 'grid', draw }]}
+        />
+      </StrictMode>
+    );
+    // Writing a canvas's size clears it: nothing may do so after the drawing.
+    const names = canvasOf(host, 'grid').calls.map(call => call[0]);
+    expect(names.lastIndexOf('fillRect')).toBeGreaterThan(
+      names.lastIndexOf('resize')
+    );
   });
 
   it('paints again after a resize, which clears the layers', () => {
