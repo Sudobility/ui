@@ -179,7 +179,7 @@ export declare const ActionButton: ComponentType<
   }
 >;
 
-/** ActionMenu: 17 shared props. */
+/** ActionMenu: 18 shared props. */
 export declare const ActionMenu: ComponentType<
   Shared<
     typeof Web.ActionMenu,
@@ -196,7 +196,8 @@ export declare const ActionMenu: ComponentType<
     | 'onPresenterError'
     | 'subject'
     | 'hint'
-    | 'testID',
+    | 'testID'
+    | 'escapeScope',
     'open' | 'onClose' | 'items'
   >
 >;
